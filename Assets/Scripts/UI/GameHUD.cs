@@ -1,6 +1,6 @@
 using UnityEngine;
 public partial class LumenGame {
- enum MenuPage{Home,Maps,Stages,Characters,Settings,Pause,Result}
+ enum MenuPage{Home,Maps,Stages,Characters,Settings,Controls,Pause,Result}
  MenuPage menuPage=MenuPage.Home,settingsReturn=MenuPage.Home;int selectedMap=1,selectedRegion=0;
  GUIStyle small,heading,center,description,navButton;
  readonly Color panel=new Color(.045f,.105f,.16f,.96f),accent=new Color(.44f,.96f,.81f),muted=new Color(.57f,.7f,.76f);
@@ -17,17 +17,14 @@ public partial class LumenGame {
  void Header(string eyebrow,string name,string detail){GUI.Label(new Rect(64,32,1100,30),eyebrow,small);GUI.Label(new Rect(64,60,1150,58),name,heading);GUI.Label(new Rect(64,119,1150,35),detail,small);Fill(new Rect(64,159,1152,2),new Color(.17f,.38f,.42f));}
  void OnGUI(){if(white==null)return;InitStyles();Matrix4x4 old=GUI.matrix;float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));
   if(started&&!paused&&!lost&&!won)DrawHUD();
-  else{Fill(new Rect(0,0,1280,720),new Color(.015f,.046f,.08f,.93f));if(lost||won)menuPage=MenuPage.Result;switch(menuPage){case MenuPage.Home:DrawHome();break;case MenuPage.Characters:DrawCharacters();break;case MenuPage.Maps:DrawMaps();break;case MenuPage.Stages:DrawStages();break;case MenuPage.Settings:DrawSettings();break;case MenuPage.Pause:DrawPause();break;case MenuPage.Result:DrawResult();break;}}
+  else{Fill(new Rect(0,0,1280,720),new Color(.015f,.046f,.08f,.93f));if(lost||won)menuPage=MenuPage.Result;switch(menuPage){case MenuPage.Home:DrawHome();break;case MenuPage.Characters:DrawCharacters();break;case MenuPage.Maps:DrawMaps();break;case MenuPage.Stages:DrawStages();break;case MenuPage.Settings:DrawSettings();break;case MenuPage.Controls:DrawControlsSettings();break;case MenuPage.Pause:DrawPause();break;case MenuPage.Result:DrawResult();break;}}
   GUI.matrix=old;
  }
- void DrawHUD(){Fill(new Rect(0,0,1280,58),panel);GUI.Label(new Rect(20,11,325,38),SelectedHero.Name+"  "+new string('●',Mathf.Max(0,hp))+new string('○',Mathf.Max(0,SelectedHero.Health-hp)),label);GUI.Label(new Rect(355,14,395,35),CurrentMap.Name+"  •  Màn "+((stage-1)%MapCatalog.StagesPerRegion+1),small);GUI.Label(new Rect(840,10,340,38),"Tinh thể "+CollectedGems()+"/"+items.Count+"  •  Điểm "+score,label);if(Btn(new Rect(1192,7,66,44),"II")){paused=true;body.simulated=false;menuPage=MenuPage.Pause;SaveProgress();}
-  GUI.Box(new Rect(18,620,86,82),"◀",button);GUI.Box(new Rect(115,620,86,82),"▶",button);
-  GUI.Box(new Rect(862,620,77,82),"LÊN",button);GUI.Box(new Rect(945,620,77,82),"XUỐNG",button);
-  GUI.Box(new Rect(1038,620,105,82),skillCooldown>0?skillCooldown.ToString("0.0")+"s":"KỸ NĂNG",button);GUI.Box(new Rect(1154,620,108,82),"NHẢY",button);
-  Fill(new Rect(1038,705,105,5),new Color(.12f,.22f,.28f));Fill(new Rect(1038,705,105*(1-Mathf.Clamp01(skillCooldown/SelectedHero.Cooldown)),5),SelectedHero.Accent);
+ void DrawHUD(){Fill(new Rect(0,0,1280,58),panel);GUI.Label(new Rect(20,11,325,38),SelectedHero.Name+"  "+new string('●',Mathf.Max(0,hp))+new string('○',Mathf.Max(0,SelectedHero.Health-hp)),label);GUI.Label(new Rect(355,14,395,35),CurrentMap.Name+"  •  Màn "+((stage-1)%MapCatalog.StagesPerRegion+1),small);GUI.Label(new Rect(840,10,340,38),"Tinh thể "+CollectedGems()+"/"+items.Count+"  •  Điểm "+score,label);if(Btn(new Rect(1192,7,66,44),"II")){paused=true;ResetTouchControls();body.simulated=false;menuPage=MenuPage.Pause;SaveProgress();}
+  DrawMobileControls();
   if(shielded)GUI.Label(new Rect(25,72,450,35),"KHIÊN ĐANG HOẠT ĐỘNG",label);
  }
- void DrawHome(){GUI.Label(new Rect(0,78,1280,78),"LUMEN CAVERNS",title);GUI.Label(new Rect(0,160,1280,40),"HÀNH TRÌNH KHÁM PHÁ HANG ĐỘNG",center);
+ void DrawHome(){GUI.Label(new Rect(0,78,1280,78),"DREAMJUMB",title);GUI.Label(new Rect(0,160,1280,40),"HÀNH TRÌNH KHÁM PHÁ HANG ĐỘNG",center);
   Fill(new Rect(385,220,510,340),panel);
   if(Btn(new Rect(420,244,440,58),"CHƠI MỚI",true)){selectedRegion=0;selectedMap=1;heroIndex=0;menuPage=MenuPage.Maps;}
   if(Btn(new Rect(420,316,440,58),HasSave?"TIẾP TỤC":"TIẾP TỤC (CHƯA CÓ LƯU)",false,HasSave))ContinueGame();
@@ -78,7 +75,7 @@ public partial class LumenGame {
   GUI.Label(new Rect(676,281,500,30),"CHẤT LƯỢNG HÌNH ẢNH",label);string[] qs={"THẤP","VỪA","CAO"};for(int i=0;i<3;i++)if(Btn(new Rect(676+i*166,322,154,48),qs[i],visualQuality==i)){visualQuality=i;StoreSettings();}
   GUI.Label(new Rect(676,398,500,30),"GIỚI HẠN KHUNG HÌNH",label);int[] fr={30,60,120};for(int i=0;i<3;i++)if(Btn(new Rect(676+i*166,439,154,48),fr[i]+" FPS",fpsLimit==fr[i])){fpsLimit=fr[i];StoreSettings();}
   bool fs=GUI.Toggle(new Rect(680,518,470,40),fullscreen,"  Toàn màn hình",new GUIStyle(GUI.skin.toggle){font=label.font,fontSize=18});if(fs!=fullscreen){fullscreen=fs;Screen.fullScreen=fs;}
-  if(Btn(new Rect(64,630,190,55),"QUAY LẠI")){StoreSettings();menuPage=settingsReturn;}
+  if(Btn(new Rect(64,630,190,55),"QUAY LẠI")){StoreSettings();menuPage=settingsReturn;}if(Btn(new Rect(912,630,304,55),"TÙY CHỈNH ĐIỀU KHIỂN",true)){StoreSettings();menuPage=MenuPage.Controls;}
  }
  float VolumeSlider(string name,float v,float y){GUI.Label(new Rect(90,y,420,36),name+"   "+Mathf.RoundToInt(v*100)+"%",label);float next=GUI.HorizontalSlider(new Rect(90,y+44,485,24),v,0,1);if(!Mathf.Approximately(v,next)){if(name=="Tổng")masterVolume=next;else if(name=="Nhạc nền")musicVolume=next;else sfxVolume=next;StoreSettings();}return next;}
  void DrawPause(){Header("PHIÊU LƯU / TẠM DỪNG","Tạm dừng",CurrentMap.Name+"  •  "+SelectedHero.Name);Fill(new Rect(385,202,510,405),panel);if(Btn(new Rect(420,230,440,58),"TIẾP TỤC",true)){paused=false;body.simulated=true;}if(Btn(new Rect(420,303,440,58),"CÀI ĐẶT")){settingsReturn=MenuPage.Pause;menuPage=MenuPage.Settings;}if(Btn(new Rect(420,376,440,58),"CHƠI LẠI MÀN"))StartMap(stage);if(Btn(new Rect(420,449,440,58),"LƯU VÀ VỀ MENU CHÍNH"))ReturnHome();}
@@ -98,5 +95,6 @@ public partial class LumenGame {
   if(Btn(new Rect(650,548,280,53),"MENU CHÍNH"))ReturnHome();
  }
 }
+
 
 

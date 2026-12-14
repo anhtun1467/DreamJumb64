@@ -5,7 +5,7 @@ public static class MovementRules{
 }
 public partial class LumenGame {
  bool jumpHeld,wasGrounded;float jumpLock;int climbInput;
- void ResetMovement(){jumpHeld=wasGrounded=false;jumpLock=0;climbInput=0;touchLeft=touchRight=touchUp=touchDown=false;previousTouchJump=previousTouchSkill=false;}
+ void ResetMovement(){jumpHeld=wasGrounded=false;jumpLock=0;climbInput=0;ResetTouchControls();}
  void FixedUpdate(){
   if(!started||paused||won||lost||!body||!body.simulated)return;
   float dt=Time.fixedDeltaTime;jumpLock=Mathf.Max(0,jumpLock-dt);
@@ -16,7 +16,7 @@ public partial class LumenGame {
   wasGrounded=grounded;coyote=grounded?.14f:Mathf.Max(0,coyote-dt);
   UpdateMovingPlatforms(cast);UpdateEnemyPatrols();
   if(MoveOnLadder(climbInput))return;
-  float goal=inputX*SelectedHero.Speed*(Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift)?1.13f:1f);
+  float goal=inputX*SelectedHero.Speed*(Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift)||touchSprint?1.13f:1f);
   float vx=MovementRules.Step(body.linearVelocity.x,goal,grounded?(Mathf.Abs(inputX)>.01f?48f:72f):30f,dt),vy=body.linearVelocity.y;
   body.gravityScale=MovementRules.Gravity(vy,jumpHeld||(heroIndex==2&&skillTime>0),heroIndex==3&&skillTime>0&&!grounded);
   if(jumpBuffer>0&&coyote>0){vy=SelectedHero.Jump;PlayEffect("jump");SpawnBurst(foot,new Color(.7f,1,.85f),5,.23f);jumpBuffer=coyote=0;jumpLock=.11f;grounded=false;}
@@ -30,4 +30,5 @@ public partial class LumenGame {
   body.linearVelocity=new Vector2(vx,Mathf.Max(-18,vy));if(body.position.x<.3f||body.position.x>CurrentMap.Width-.3f)body.position=new Vector2(Mathf.Clamp(body.position.x,.3f,CurrentMap.Width-.3f),body.position.y);
  }
 }
+
 

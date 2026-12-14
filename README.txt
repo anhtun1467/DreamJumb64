@@ -1,4 +1,4 @@
-LUMEN CAVERNS - Unity 6.4 / 6000.4.5f1
+DREAMJUMB - Unity 6.4 / 6000.4.5f1
 =====================================
 Mở Unity Hub > Add project from disk > chọn thư mục đã giải nén.
 Mở Assets/Scenes/Lumen.unity và nhấn Play.
@@ -50,3 +50,10 @@ NÂNG CẤP ĐIỀU KHIỂN VÀ ĐỒ HỌA
 - 121 ảnh PNG thật; 9 ảnh preview màn đã cập nhật.
 - Mã C# đã biên dịch thành công; kiểm thử logic sao/mở khóa vẫn đạt.
 - Cần kiểm thử Play Mode các tương tác vật lý và kỹ năng trên thiết bị thực.
+
+
+DREAMJUMB - BẢN ĐIỀU KHIỂN MỚI
+- Menu Cài đặt > Tùy chỉnh điều khiển: mũi tên hoặc joystick, kích thước 80-120%, độ hiện rõ 35-100%, xem trước và khôi phục mặc định.
+- Giữ nút CHẠY để tăng tốc. Điều khiển đa điểm cho phép chạy và nhảy/kỹ năng đồng thời.
+- Nút được đặt trong vùng an toàn của màn hình và thay đổi trạng thái khi chạm.
+- C# đã biên dịch; 600 kiểm thử hình học nút và joystick đạt. Cần thử cảm ứng thực tế trên Android.

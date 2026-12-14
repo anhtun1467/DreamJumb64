@@ -3,7 +3,7 @@ using UnityEditor;
 using System.IO;
 public static class LumenAssetLibrary {
  const string Root="Assets/Resources/Lumen";
- [MenuItem("Lumen Caverns/Generate Sprite and Prefab Library")]
+ [MenuItem("DreamJumb/Generate Sprite and Prefab Library")]
  public static void Generate(){
   for(int n=1;n<=2;n++)for(int l=0;l<3;l++)Save("Backgrounds/Sector"+n+"_Layer"+l,LumenArt.Background(l,53+l*9+n));
   for(int i=0;i<8;i++)Save("Terrain/Stone_"+i,LumenArt.Ground(100+i,i>=6));
@@ -38,3 +38,4 @@ public static class LumenAssetLibrary {
   PrefabUtility.SaveAsPrefabAsset(go,path);Object.DestroyImmediate(go);
  }
 }
+
