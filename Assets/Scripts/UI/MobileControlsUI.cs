@@ -25,7 +25,7 @@ public partial class LumenGame{
   if(!preview&&!ControlsVisible)return;InitControlArt();var l=ControlLayout();
   if(mobileControlMode==0){DrawControlButton(l.Left,"◀","",!preview&&touchLeft,true);DrawControlButton(l.Right,"▶","",!preview&&touchRight,true);DrawControlButton(l.Up,"▲","LEO",!preview&&touchUp,true);DrawControlButton(l.Down,"▼","XUỐNG",!preview&&touchDown,true);}
   else{GUI.color=new Color(1,1,1,mobileControlOpacity*.88f);GUI.DrawTexture(l.Stick,controlDisc);GUI.color=Color.white;var offset=(preview?Vector2.zero:stickValue)*l.Stick.width*.30f;float knobSize=l.Stick.width*.48f;Rect knob=new Rect(l.Stick.center.x+offset.x-knobSize*.5f,l.Stick.center.y+offset.y-knobSize*.5f,knobSize,knobSize);GUI.color=new Color(.66f,1,.87f,mobileControlOpacity);GUI.DrawTexture(knob,controlKnob);GUI.color=Color.white;GUI.Label(new Rect(l.Stick.x,l.Stick.y-28,l.Stick.width,28),"DI CHUYỂN / LEO",controlSub);}
-  DrawControlButton(l.Sprint,"CHẠY","",!preview&&touchSprint);
+
   float cd=preview?0:skillCooldown;DrawControlButton(l.Skill,cd>0?cd.ToString("0.0")+"s":"KỸ NĂNG","",!preview&&previousTouchSkill,false,SelectedHero.Accent,cd<=0);
   DrawControlButton(l.Jump,"NHẢY","",!preview&&previousTouchJump,false,new Color(.5f,1,.83f));
   if(cd>0){float w=l.Skill.width*.68f;var r=new Rect(l.Skill.center.x-w*.5f,l.Skill.yMax-18,w,5);Fill(r,new Color(.04f,.1f,.13f,.9f));Fill(new Rect(r.x,r.y,w*(1-Mathf.Clamp01(cd/SelectedHero.Cooldown)),r.height),SelectedHero.Accent);}

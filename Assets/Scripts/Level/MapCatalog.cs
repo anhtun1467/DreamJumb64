@@ -7,7 +7,7 @@ public sealed class MapDefinition{
 public static class MapCatalog{
  static Rect R(float x,float w,float y=0,float h=1)=>new Rect(x,y,w,h);
  static Vector2 P(float x,float y)=>new Vector2(x,y);
- public const int StagesPerRegion=3; public const int RegionCount=3; public static readonly int[] ArtIndices={1,2,7,3,4,8,5,6,9}; public static readonly MapDefinition[] All={
+ public const int StagesPerRegion=3; public const int RegionCount=3; public static readonly int[] ArtIndices={1,2,7,3,4,8,5,6,9}; public static readonly MapDefinition[] BaseMaps={
  new MapDefinition("Lối đi rừng rêu","01 / HANG XANH","Đường đi dễ, làm quen cầu di động.",49,27,
   new[]{R(0,9),R(10.4f,6),R(17.6f,7.4f),R(26,8),R(35.4f,13.6f)},
   new[]{R(4,3,2.5f,.7f),R(12,3,3,.7f),R(18.4f,3,2.2f,.7f),R(28,4,3.1f,.6f),R(40.4f,4,3.2f,.7f)},
@@ -45,7 +45,40 @@ public static class MapCatalog{
   new[]{R(4,4,2.6f,.5f),R(12,4,3.2f,.6f),R(22,4,2.9f,.6f),R(32,4.5f,3.5f,.5f),R(36.9f,2.6f,4.5f,.5f),R(44,4,3.2f,.6f),R(54,4,3.6f,.5f),R(64,5,3,.65f)},
   new[]{P(9.9f,2.3f),P(18.8f,2.6f),P(28.9f,2.5f),P(40.8f,2.2f),P(50.9f,2.7f),P(60.9f,2.3f)},new[]{P(5,2.2f),P(13,2.8f),P(23,2.5f),P(33,3.1f),P(38,4f),P(45,2.8f),P(55,3f),P(65,2.7f)},new[]{P(6,1.4f),P(14,1.4f),P(24,1.4f),P(34,1.4f),P(46,1.4f),P(56,1.4f),P(67,1.4f)},new[]{P(6,3.6f),P(14,4.3f),P(24,4.1f),P(34,4.5f),P(38,5.45f),P(46,4.3f),P(56,4.7f),P(66,4.15f)},new float[]{8,16,26,31,39,43,48,53,58,63,70},new Color(.73f,.83f,1))
  };
-}
+ public static readonly MapDefinition[] All=ExpandCampaign();
+ static MapDefinition[] ExpandCampaign(){
+  var maps=new MapDefinition[BaseMaps.Length];
+  for(int i=0;i<maps.Length;i++)maps[i]=Extend(BaseMaps[i],i);
+  return maps;
+ }
+ static MapDefinition Extend(MapDefinition map,int index){
+  var floors=new System.Collections.Generic.List<Rect>(map.Floors);
+  var ledges=new System.Collections.Generic.List<Rect>(map.Ledges);
+  var moving=new System.Collections.Generic.List<Vector2>(map.Platforms);
+  var ladders=new System.Collections.Generic.List<Vector2>(map.Ladders);
+  var enemies=new System.Collections.Generic.List<Vector2>(map.Enemies);
+  var gems=new System.Collections.Generic.List<Vector2>(map.Gems);
+  var spikes=new System.Collections.Generic.List<float>(map.Spikes);
+  float x=map.Width,checkpoint=map.Width+3;
+  // Three distinct sections: safe landing, vertical exploration, and final gauntlet.
+  for(int section=0;section<3;section++){
+   float landing=9+((index+section)%3),gap=1.35f+.12f*(index/3);
+   floors.Add(R(x,landing));
+   float height=2.25f+.25f*((index+section)%4);
+   ledges.Add(R(x+3,3.8f,height,.6f));ladders.Add(P(x+4,height-.3f));gems.Add(P(x+5,height+1.02f));
+   if(section>0){enemies.Add(P(x+1.8f,1.4f));spikes.Add(x+landing-2);}
+   x+=landing;moving.Add(P(x+gap*.5f,1.85f+.15f*(section%2)));x+=gap;
+   float span=8+((index*2+section)%4);
+   floors.Add(R(x,span));enemies.Add(P(x+3,1.4f));
+   float upper=2.45f+.2f*((index+section+1)%4);
+   ledges.Add(R(x+2,3.5f,upper,.6f));ladders.Add(P(x+3.5f,upper-.2f));gems.Add(P(x+4,upper+1.02f));
+   if(index>1||section>0)spikes.Add(x+span-2);
+   x+=span;
+   if(section<2){moving.Add(P(x+gap*.5f,2.05f));x+=gap;}
+  }
+  floors.Add(R(x,6));x+=6;
+  return new MapDefinition(map.Name,map.Zone,map.Description,x,checkpoint,floors.ToArray(),ledges.ToArray(),moving.ToArray(),ladders.ToArray(),enemies.ToArray(),gems.ToArray(),spikes.ToArray(),map.Color);
+ }}
 
 
 

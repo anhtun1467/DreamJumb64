@@ -18,7 +18,7 @@ Clone hoặc tải ZIP, mở thư mục **DreamJumb64** bằng Unity Hub, sau đ
 - Shift: chạy nhanh.
 - E: kỹ năng.
 - Escape: tạm dừng.
-- Điện thoại: mũi tên hoặc joystick, nút leo, chạy, nhảy và kỹ năng độc lập.
+- Điện thoại: mũi tên hoặc joystick, nút leo, nhảy và kỹ năng độc lập.
 - Cài đặt → Tùy chỉnh điều khiển: chọn kiểu, kích thước 80–120%, độ hiện rõ 35–100%; có xem trước.
 
 ## Kiểm tra
@@ -26,3 +26,8 @@ Clone hoặc tải ZIP, mở thư mục **DreamJumb64** bằng Unity Hub, sau đ
 Mã C# đã biên dịch thành công với Unity 6.4. Kiểm thử độc lập 600 trường hợp hình học nút, vùng an toàn và joystick; chưa kiểm thử toàn bộ Play Mode trên thiết bị thật.
 
 Tên hiển thị DreamJumb thay cho Lumen Caverns. Tên file scene và khóa lưu nội bộ được giữ lại để giảm rủi ro mất tham chiếu.
+
+## Mở rộng màn chơi
+- Thêm ba phân đoạn địa hình mỗi màn, với bục, thang, cầu di động và tinh thể; điểm lưu chuyển đến phần giữa màn.
+- Bỏ nút CHẠY cảm ứng, giữ Shift trên máy tính.
+- Tiến trình mở khóa và sao giữ nguyên; màn đang chơi từ bản cũ bắt đầu lại để tương thích địa hình mới.

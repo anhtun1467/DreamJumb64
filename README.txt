@@ -54,6 +54,6 @@ NÂNG CẤP ĐIỀU KHIỂN VÀ ĐỒ HỌA
 
 DREAMJUMB - BẢN ĐIỀU KHIỂN MỚI
 - Menu Cài đặt > Tùy chỉnh điều khiển: mũi tên hoặc joystick, kích thước 80-120%, độ hiện rõ 35-100%, xem trước và khôi phục mặc định.
-- Giữ nút CHẠY để tăng tốc. Điều khiển đa điểm cho phép chạy và nhảy/kỹ năng đồng thời.
+- Bỏ nút CHẠY cảm ứng; điều khiển đa điểm vẫn cho phép di chuyển và nhảy/kỹ năng đồng thời.
 - Nút được đặt trong vùng an toàn của màn hình và thay đổi trạng thái khi chạm.
 - C# đã biên dịch; 600 kiểm thử hình học nút và joystick đạt. Cần thử cảm ứng thực tế trên Android.

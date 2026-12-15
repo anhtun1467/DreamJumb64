@@ -1,17 +1,17 @@
 using UnityEngine;
 using System.Collections.Generic;
 public partial class LumenGame {
- enum PointerRole{Movement,Stick,Jump,Skill,Sprint}
+ enum PointerRole{Movement,Stick,Jump,Skill}
  readonly Dictionary<int,PointerRole> activePointers=new Dictionary<int,PointerRole>();
  readonly HashSet<int> seenPointers=new HashSet<int>();readonly List<int> removedPointers=new List<int>();
- bool previousTouchJump,previousTouchSkill,touchSprint;
+ bool previousTouchJump,previousTouchSkill;
  float touchAxis;Vector2 stickValue;
- void ResetTouchControls(){activePointers.Clear();seenPointers.Clear();removedPointers.Clear();touchLeft=touchRight=touchUp=touchDown=touchSprint=false;previousTouchJump=previousTouchSkill=false;touchAxis=0;stickValue=Vector2.zero;}
+ void ResetTouchControls(){activePointers.Clear();seenPointers.Clear();removedPointers.Clear();touchLeft=touchRight=touchUp=touchDown=false;previousTouchJump=previousTouchSkill=false;touchAxis=0;stickValue=Vector2.zero;}
  static bool ContainsExpanded(Rect rect,Vector2 point,float padding=6){return Rect.MinMaxRect(rect.xMin-padding,rect.yMin-padding,rect.xMax+padding,rect.yMax+padding).Contains(point);}
  bool TryRole(TouchControlLayout l,Vector2 p,out PointerRole role){
   if(ContainsExpanded(l.Jump,p,5)){role=PointerRole.Jump;return true;}
   if(ContainsExpanded(l.Skill,p,5)){role=PointerRole.Skill;return true;}
-  if(ContainsExpanded(l.Sprint,p,5)){role=PointerRole.Sprint;return true;}
+
   if(mobileControlMode==1&&ContainsExpanded(l.Stick,p,10)){role=PointerRole.Stick;return true;}
   if(mobileControlMode==0&&l.MovementArea.Contains(p)){role=PointerRole.Movement;return true;}
   role=PointerRole.Movement;return false;
@@ -26,11 +26,11 @@ public partial class LumenGame {
     var v=TouchControlLayout.StickValue(p,l.Stick);if(v.sqrMagnitude>stickValue.sqrMagnitude)stickValue=v;break;
    case PointerRole.Jump:jump=true;break;
    case PointerRole.Skill:skill=true;break;
-   case PointerRole.Sprint:touchSprint=true;break;
+
   }
  }
  void ReadTouchControls(){
-  touchLeft=touchRight=touchUp=touchDown=touchSprint=false;touchAxis=0;stickValue=Vector2.zero;bool j=false,k=false;seenPointers.Clear();
+  touchLeft=touchRight=touchUp=touchDown=false;touchAxis=0;stickValue=Vector2.zero;bool j=false,k=false;seenPointers.Clear();
   if(!ControlsVisible){ResetTouchControls();return;}
   var l=ControlLayout();
   foreach(var touch in Input.touches){if(touch.phase==TouchPhase.Ended||touch.phase==TouchPhase.Canceled){activePointers.Remove(touch.fingerId);continue;}ReadPointer(touch.fingerId,LogicalPoint(touch.position),touch.phase==TouchPhase.Began,l,ref j,ref k);}

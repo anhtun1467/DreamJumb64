@@ -1,6 +1,6 @@
 using UnityEngine;
 public struct TouchControlLayout {
- public Rect Left,Right,Up,Down,Stick,Jump,Skill,Sprint;
+ public Rect Left,Right,Up,Down,Stick,Jump,Skill;
  public Rect MovementArea=>Rect.MinMaxRect(Left.xMin-8,Up.yMin-8,Right.xMax+8,Left.yMax+8);
  public static TouchControlLayout Build(Rect safe,float scale){
   float k=Mathf.Clamp(scale,.8f,1.2f),pad=18,bottom=safe.yMax-pad,left=safe.xMin+pad,right=safe.xMax-pad;
@@ -11,7 +11,7 @@ public struct TouchControlLayout {
   float stick=192*k;l.Stick=new Rect(left,bottom-stick,stick,stick);
   l.Jump=new Rect(right-action,bottom-action,action,action);
   l.Skill=new Rect(l.Jump.xMin-gap-ability,bottom-ability,ability,ability);
-  l.Sprint=new Rect(right-ability,bottom-action-gap-ability,ability,ability);
+
   return l;
  }
  public static Vector2 StickValue(Vector2 position,Rect rect){var v=(position-rect.center)/(rect.width*.37f);v=Vector2.ClampMagnitude(v,1);float m=v.magnitude;if(m<.16f)return Vector2.zero;return v.normalized*((m-.16f)/.84f);}
