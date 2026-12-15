@@ -42,7 +42,7 @@ Chưa kiểm thử toàn bộ Play Mode.
 
 NÂNG CẤP ĐIỀU KHIỂN VÀ ĐỒ HỌA
 - Nhảy có độ cao biến thiên theo thời gian giữ Space/NHẢY, đệm lệnh nhảy, thời gian ân hạn rời mép vực, giảm tốc mượt.
-- Shift: chạy nhanh nhẹ. Nút cảm ứng đọc đa điểm, có thể vừa chạy vừa nhảy/kỹ năng.
+- Nút cảm ứng đọc đa điểm, có thể vừa di chuyển vừa nhảy/kỹ năng.
 - Atlas lướt và dừng khi chạm tường; Bram có vòng khiên; Lyra bật cao; Nova lượn trên không. Kỹ năng có cooldown.
 - 14 sprite cho mỗi nhân vật: 4 chạy, 4 leo, 2 đứng, nhảy, rơi, dùng kỹ năng, bị thương.
 - 27 background mới (3 lớp cho 9 màn), địa hình đá/rêu, nấm phát sáng, tinh thể và phế tích, hiệu ứng bụi/vệt lướt/ánh sáng.
@@ -54,6 +54,6 @@ NÂNG CẤP ĐIỀU KHIỂN VÀ ĐỒ HỌA
 
 DREAMJUMB - BẢN ĐIỀU KHIỂN MỚI
 - Menu Cài đặt > Tùy chỉnh điều khiển: mũi tên hoặc joystick, kích thước 80-120%, độ hiện rõ 35-100%, xem trước và khôi phục mặc định.
-- Bỏ nút CHẠY cảm ứng; điều khiển đa điểm vẫn cho phép di chuyển và nhảy/kỹ năng đồng thời.
+- Bỏ nút CHẠY cảm ứng và tăng tốc bằng Shift; điều khiển đa điểm vẫn cho phép di chuyển và nhảy/kỹ năng đồng thời.
 - Nút được đặt trong vùng an toàn của màn hình và thay đổi trạng thái khi chạm.
 - C# đã biên dịch; 600 kiểm thử hình học nút và joystick đạt. Cần thử cảm ứng thực tế trên Android.
