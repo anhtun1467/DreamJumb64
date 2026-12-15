@@ -18,15 +18,9 @@ public struct TouchControlLayout {
 }
 public partial class LumenGame {
  int mobileControlMode;float mobileControlScale=1f,mobileControlOpacity=.76f;bool showDesktopControls=true;
- TouchControlLayout ControlLayout(){
-  float scale=Mathf.Max(.01f,Mathf.Min(Screen.width/1280f,Screen.height/720f));
-  Vector2 offset=new Vector2((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2);
-  Rect safe=Screen.safeArea;
-  float x1=Mathf.Clamp((safe.xMin-offset.x)/scale,0,1280),x2=Mathf.Clamp((safe.xMax-offset.x)/scale,0,1280);
-  float y1=Mathf.Clamp((Screen.height-safe.yMax-offset.y)/scale,0,720),y2=Mathf.Clamp((Screen.height-safe.yMin-offset.y)/scale,0,720);
-  return TouchControlLayout.Build(Rect.MinMaxRect(x1,y1,x2,y2),mobileControlScale);
- }
- Vector2 LogicalPoint(Vector2 screenPoint){float scale=Mathf.Max(.01f,Mathf.Min(Screen.width/1280f,Screen.height/720f));Vector2 offset=new Vector2((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2);return(new Vector2(screenPoint.x,Screen.height-screenPoint.y)-offset)/scale;}
+ Rect GuiFrame()=>ViewportRules.SafeGuiFrame(Screen.width,Screen.height,Screen.safeArea);
+ TouchControlLayout ControlLayout()=>TouchControlLayout.Build(new Rect(0,0,1280,720),mobileControlScale);
+ Vector2 LogicalPoint(Vector2 screenPoint){Rect frame=GuiFrame();float k=frame.width/1280f;return(new Vector2(screenPoint.x,Screen.height-screenPoint.y)-frame.position)/k;}
  bool ControlsVisible=>Application.isMobilePlatform||showDesktopControls;
  void LoadControlSettings(){mobileControlMode=Mathf.Clamp(PlayerPrefs.GetInt("Lumen.ControlMode",0),0,1);mobileControlScale=Mathf.Clamp(PlayerPrefs.GetFloat("Lumen.ControlScale",1),.8f,1.2f);mobileControlOpacity=Mathf.Clamp(PlayerPrefs.GetFloat("Lumen.ControlOpacity",.76f),.35f,1);showDesktopControls=PlayerPrefs.GetInt("Lumen.DesktopControls",1)!=0;}
  void StoreControlSettings(){PlayerPrefs.SetInt("Lumen.ControlMode",mobileControlMode);PlayerPrefs.SetFloat("Lumen.ControlScale",mobileControlScale);PlayerPrefs.SetFloat("Lumen.ControlOpacity",mobileControlOpacity);PlayerPrefs.SetInt("Lumen.DesktopControls",showDesktopControls?1:0);PlayerPrefs.Save();}

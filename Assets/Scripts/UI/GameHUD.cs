@@ -15,10 +15,10 @@ public partial class LumenGame {
  }
  bool Btn(Rect r,string text,bool primary=false,bool enabled=true){bool old=GUI.enabled;GUI.enabled=enabled;if(primary&&enabled)GUI.backgroundColor=accent;bool pressed=GUI.Button(r,text,button);GUI.backgroundColor=Color.white;GUI.enabled=old;return pressed;}
  void Header(string eyebrow,string name,string detail){GUI.Label(new Rect(64,32,1100,30),eyebrow,small);GUI.Label(new Rect(64,60,1150,58),name,heading);GUI.Label(new Rect(64,119,1150,35),detail,small);Fill(new Rect(64,159,1152,2),new Color(.17f,.38f,.42f));}
- void OnGUI(){if(white==null)return;InitStyles();Matrix4x4 old=GUI.matrix;float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*scale)/2,(Screen.height-720*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));
+ void OnGUI(){if(white==null)return;InitStyles();Matrix4x4 old=GUI.matrix;Rect frame=GuiFrame();float scale=frame.width/1280f;bool game=started&&!paused&&!lost&&!won;if(!game)Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.015f,.046f,.08f,.90f));GUI.matrix=Matrix4x4.TRS(new Vector3(frame.x,frame.y,0),Quaternion.identity,new Vector3(scale,scale,1));bool enabled=GUI.enabled;GUI.enabled=enabled&&!IsTransitioning;
   if(started&&!paused&&!lost&&!won)DrawHUD();
-  else{Fill(new Rect(0,0,1280,720),new Color(.015f,.046f,.08f,.93f));if(lost||won)menuPage=MenuPage.Result;switch(menuPage){case MenuPage.Home:DrawHome();break;case MenuPage.Characters:DrawCharacters();break;case MenuPage.Maps:DrawMaps();break;case MenuPage.Stages:DrawStages();break;case MenuPage.Settings:DrawSettings();break;case MenuPage.Controls:DrawControlsSettings();break;case MenuPage.Pause:DrawPause();break;case MenuPage.Result:DrawResult();break;}}
-  GUI.matrix=old;
+  else{if(lost||won)menuPage=MenuPage.Result;switch(menuPage){case MenuPage.Home:DrawHome();break;case MenuPage.Characters:DrawCharacters();break;case MenuPage.Maps:DrawMaps();break;case MenuPage.Stages:DrawStages();break;case MenuPage.Settings:DrawSettings();break;case MenuPage.Controls:DrawControlsSettings();break;case MenuPage.Pause:DrawPause();break;case MenuPage.Result:DrawResult();break;}}
+  GUI.enabled=enabled;GUI.matrix=old;DrawSceneTransition();
  }
  void DrawHUD(){Fill(new Rect(0,0,1280,58),panel);GUI.Label(new Rect(20,11,325,38),SelectedHero.Name+"  "+new string('●',Mathf.Max(0,hp))+new string('○',Mathf.Max(0,SelectedHero.Health-hp)),label);GUI.Label(new Rect(355,14,395,35),CurrentMap.Name+"  •  Màn "+((stage-1)%MapCatalog.StagesPerRegion+1),small);GUI.Label(new Rect(840,10,340,38),"Tinh thể "+CollectedGems()+"/"+items.Count+"  •  Điểm "+score,label);if(Btn(new Rect(1192,7,66,44),"II")){paused=true;ResetTouchControls();body.simulated=false;menuPage=MenuPage.Pause;SaveProgress();}
   DrawMobileControls();
@@ -98,3 +98,41 @@ public partial class LumenGame {
 
 
 
+public partial class LumenGame {
+ System.Action sceneAction;
+ int sceneTransitionPhase;
+ float sceneFade,menuFade=0;
+ int lastPresentation=-1;
+ bool IsTransitioning=>sceneTransitionPhase!=0;
+ void BeginSceneTransition(System.Action action){
+  if(IsTransitioning||action==null)return;
+  sceneAction=action;sceneTransitionPhase=1;sceneFade=0;ResetTouchControls();
+  if(body)body.simulated=false;
+ }
+ bool TickSceneTransition(){
+  if(sceneTransitionPhase==0)return false;
+  float dt=Mathf.Min(Time.unscaledDeltaTime,.1f);
+  if(sceneTransitionPhase==1){
+   sceneFade=Mathf.MoveTowards(sceneFade,1,dt/.22f);
+   if(sceneFade>=1){sceneTransitionPhase=2;var action=sceneAction;sceneAction=null;action?.Invoke();if(body)body.simulated=false;}
+  }else{
+   sceneFade=Mathf.MoveTowards(sceneFade,0,dt/.38f);
+   if(sceneFade<=0){sceneTransitionPhase=0;ResetTouchControls();if(body)body.simulated=started&&!paused&&!won&&!lost;}
+  }
+  return true;
+ }
+ void DrawSceneTransition(){
+  if(Event.current.type!=EventType.Repaint)return;
+  int presentation=started&&!paused&&!lost&&!won?99:(int)menuPage;
+  if(presentation!=lastPresentation){lastPresentation=presentation;menuFade=.16f;}
+  menuFade=Mathf.Max(0,menuFade-Time.unscaledDeltaTime);
+  float a=IsTransitioning?Mathf.SmoothStep(0,1,sceneFade):menuFade/.16f*.25f;
+  if(a<=0)return;
+  Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.025f,.055f,.09f,a));
+  if(IsTransitioning&&sceneFade>.8f){
+   Rect frame=GuiFrame();float k=frame.width/1280f;
+   var style=new GUIStyle(center){fontSize=Mathf.Max(12,Mathf.RoundToInt(25*k)),alignment=TextAnchor.MiddleCenter};
+   GUI.color=new Color(1,1,1,Mathf.Clamp01((sceneFade-.8f)*5));GUI.Label(new Rect(frame.x,frame.y+frame.height*.46f,frame.width,frame.height*.09f),sceneTransitionPhase==1?"ĐANG CHUYỂN CẢNH":CurrentMap.Name.ToUpperInvariant(),style);GUI.color=Color.white;
+  }
+ }
+}

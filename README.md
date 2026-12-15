@@ -31,3 +31,8 @@ Tên hiển thị DreamJumb thay cho Lumen Caverns. Tên file scene và khóa l�
 - Thêm ba phân đoạn địa hình mỗi màn, với bục, thang, cầu di động và tinh thể; điểm lưu chuyển đến phần giữa màn.
 - Bỏ nút CHẠY cảm ứng, giữ Shift trên máy tính.
 - Tiến trình mở khóa và sao giữ nguyên; màn đang chơi từ bản cũ bắt đầu lại để tương thích địa hình mới.
+
+## Camera và giao diện responsive
+- Nền parallax 3 lớp tái sử dụng tile theo kích thước sprite và vùng nhìn, đối xứng ở mép ghép; luôn có tile bao phủ cả viewport.
+- Camera bám mượt, đổi tỷ lệ theo kích thước màn hình; menu và cảm ứng dùng chung phép chuyển đổi Safe Area.
+- Chuyển màn fade-in/out, thêm hiệu ứng cổng, tinh thể phát sáng và bào tử chuyển động; không đổi địa hình hoặc tiến trình đã lưu.

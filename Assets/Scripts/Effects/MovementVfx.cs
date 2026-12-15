@@ -19,3 +19,37 @@ public partial class LumenGame{
   if(grounded&&Mathf.Abs(body.linearVelocity.x)>2.5f&&dustTimer<=0){dustTimer=.095f;SpawnBurst(body.position-Vector2.up*.55f,new Color(.7f,.83f,.65f,.65f),2,.25f);}
  }
 }
+public partial class LumenGame {
+ class AmbientLight{public SpriteRenderer Renderer;public Vector3 BaseScale;public Color Color;public float Phase;}
+ readonly List<AmbientLight> ambientLights=new List<AmbientLight>();
+ SpriteRenderer portalAura;
+ void ResetAmbient(){ambientLights.Clear();portalAura=null;}
+ void RegisterGlow(SpriteRenderer sr,float phase){
+  ambientLights.Add(new AmbientLight{Renderer=sr,BaseScale=sr.transform.localScale,Color=sr.color,Phase=phase});
+ }
+ void AddPortalAura(Vector2 position){
+  var sprite=LumenSpriteLibrary.Get("Effects/SkillRing",()=>LumenArt.SkillRing());
+  portalAura=SpriteObj("Portal aura",sprite,position,3,groups["Effects"]);
+  portalAura.transform.localScale=new Vector3(1.5f,2.5f,1);
+  portalAura.color=new Color(.4f,.95f,1,.55f);
+  RegisterGlow(portalAura,0);
+ }
+ void TickAmbient(float t){
+  if(!cam||!level)return;
+  float left=cam.transform.position.x-cam.orthographicSize*cam.aspect-2,right=cam.transform.position.x+cam.orthographicSize*cam.aspect+2;
+  for(int i=0;i<motes.Count;i++){
+   var m=motes[i];if(!m||!m.gameObject.activeSelf)continue;var origin=moteOrigins[i];
+   if(origin.x<left||origin.x>right)continue;
+   float phase=i*1.79f;float pulse=.75f+.25f*Mathf.Sin(t*1.9f+phase);
+   m.position=origin+new Vector2(Mathf.Sin(t*.57f+phase)*.36f,Mathf.Sin(t*.92f+phase)*.26f);
+   m.localScale=Vector3.one*(.30f+.16f*pulse);
+  }
+  foreach(var entry in ambientLights){
+   var sr=entry.Renderer;if(!sr)continue;
+   sr.enabled=visualQuality>0;if(!sr.enabled||sr.transform.position.x<left||sr.transform.position.x>right)continue;
+   float pulse=.85f+.15f*Mathf.Sin(t*2.1f+entry.Phase);
+   sr.transform.localScale=entry.BaseScale*pulse;var col=entry.Color;col.a*=pulse;sr.color=col;
+  }
+  if(portalAura&&portalAura.enabled)portalAura.transform.rotation=Quaternion.Euler(0,0,Mathf.Sin(t*1.1f)*7f);
+ }
+}
