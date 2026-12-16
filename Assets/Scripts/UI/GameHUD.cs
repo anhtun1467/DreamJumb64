@@ -5,13 +5,34 @@ public partial class LumenGame {
  GUIStyle small,heading,center,description,navButton;
  readonly Color panel=new Color(.045f,.105f,.16f,.96f),muted=new Color(.57f,.7f,.76f);
  void Fill(Rect r,Color c){GUI.color=c;GUI.DrawTexture(r,white);GUI.color=Color.white;}
+ Font uiRegular,uiBold;
  void InitStyles(){
-  if(title!=null)return;title=new GUIStyle(GUI.skin.label){fontSize=56,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter};title.normal.textColor=accent;
-  heading=new GUIStyle(GUI.skin.label){fontSize=34,fontStyle=FontStyle.Bold};heading.normal.textColor=accent;
-  label=new GUIStyle(GUI.skin.label){fontSize=22,fontStyle=FontStyle.Bold};label.normal.textColor=Color.white;
-  small=new GUIStyle(GUI.skin.label){fontSize=17};small.normal.textColor=muted;
-  center=new GUIStyle(label){alignment=TextAnchor.MiddleCenter};description=new GUIStyle(small){wordWrap=true};
-  button=new GUIStyle(GUI.skin.button){fontSize=21,fontStyle=FontStyle.Bold};navButton=new GUIStyle(button){fontSize=18};var f=Font.CreateDynamicFontFromOSFont(new[]{"Arial","Noto Sans","Roboto","Segoe UI"},22);if(f){foreach(var st in new[]{title,heading,label,small,center,description,button,navButton})st.font=f;}
+  if(title!=null)return;
+  // Fonts are included in Resources so Android and IL2CPP builds have the same glyphs.
+  uiRegular=Resources.Load<Font>("Lumen/Fonts/NotoSans-Regular");
+  uiBold=Resources.Load<Font>("Lumen/Fonts/NotoSans-Bold");
+  if(!uiRegular)uiRegular=GUI.skin.font;
+  if(!uiBold)uiBold=uiRegular;
+  title=new GUIStyle(GUI.skin.label){font=uiBold,fontSize=56,alignment=TextAnchor.MiddleCenter};
+  heading=new GUIStyle(GUI.skin.label){font=uiBold,fontSize=34};
+  label=new GUIStyle(GUI.skin.label){font=uiBold,fontSize=22};
+  small=new GUIStyle(GUI.skin.label){font=uiRegular,fontSize=17};
+  center=new GUIStyle(label){alignment=TextAnchor.MiddleCenter};
+  description=new GUIStyle(small){wordWrap=true};
+  button=new GUIStyle(GUI.skin.button){font=uiBold,fontSize=21};
+  navButton=new GUIStyle(button){fontSize=18};
+  SetTextColor(title,accent);SetTextColor(heading,accent);
+  SetTextColor(label,Color.white);SetTextColor(small,muted);
+  SetTextColor(center,Color.white);SetTextColor(description,muted);
+  SetTextColor(button,Color.white);SetTextColor(navButton,Color.white);
+  // Set the skin font too, for built-in controls such as toggles.
+  GUI.skin.font=uiRegular;
+ }
+ void SetTextColor(GUIStyle style,Color color){
+  style.normal.textColor=color;style.hover.textColor=color;
+  style.active.textColor=color;style.focused.textColor=color;
+  style.onNormal.textColor=color;style.onHover.textColor=color;
+  style.onActive.textColor=color;style.onFocused.textColor=color;
  }
  bool Btn(Rect r,string text,bool primary=false,bool enabled=true){bool old=GUI.enabled;GUI.enabled=enabled;if(primary&&enabled)GUI.backgroundColor=accent;bool pressed=GUI.Button(r,text,button);GUI.backgroundColor=Color.white;GUI.enabled=old;return pressed;}
  void Header(string eyebrow,string name,string detail){GUI.Label(new Rect(64,32,1100,30),eyebrow,small);GUI.Label(new Rect(64,60,1150,58),name,heading);GUI.Label(new Rect(64,119,1150,35),detail,small);Fill(new Rect(64,159,1152,2),new Color(.17f,.38f,.42f));}
@@ -29,7 +50,7 @@ public partial class LumenGame {
   if(Event.current.type==EventType.Repaint&&Time.unscaledTime<navigationMessageUntil) GUI.Label(new Rect(0,Screen.height-54,Screen.width,40),navigationMessage,center);
   GUI.depth=depth;
  }
- void RenderSceneView(string path){InitStyles();title.normal.textColor=accent;heading.normal.textColor=accent;Matrix4x4 old=GUI.matrix;Rect frame=GuiFrame();float scale=frame.width/1280f;int pageIndex=System.Array.FindIndex(PageScenes, name=>path=="Assets/Scenes/UI/"+name+".unity");bool game=pageIndex<0;if(!game)DrawCavernBackdrop();GUI.matrix=Matrix4x4.TRS(new Vector3(frame.x,frame.y,0),Quaternion.identity,new Vector3(scale,scale,1));bool enabled=GUI.enabled;GUI.enabled=enabled&&!IsTransitioning&&!loadingPresentation&&path==DesiredScenePath();
+ void RenderSceneView(string path){GUI.color=Color.white;GUI.contentColor=Color.white;GUI.backgroundColor=Color.white;InitStyles();title.normal.textColor=accent;heading.normal.textColor=accent;Matrix4x4 old=GUI.matrix;Rect frame=GuiFrame();float scale=frame.width/1280f;int pageIndex=System.Array.FindIndex(PageScenes, name=>path=="Assets/Scenes/UI/"+name+".unity");bool game=pageIndex<0;if(!game)DrawCavernBackdrop();GUI.matrix=Matrix4x4.TRS(new Vector3(frame.x,frame.y,0),Quaternion.identity,new Vector3(scale,scale,1));bool enabled=GUI.enabled;GUI.enabled=enabled&&!IsTransitioning&&!loadingPresentation&&path==DesiredScenePath();
   if(started&&!paused&&!lost&&!won)DrawHUD();
   else{switch((MenuPage)pageIndex){case MenuPage.Home:DrawHome();break;case MenuPage.Characters:DrawCharacters();break;case MenuPage.Maps:DrawMaps();break;case MenuPage.Stages:DrawStages();break;case MenuPage.Settings:DrawSettings();break;case MenuPage.Controls:DrawControlsSettings();break;case MenuPage.Pause:DrawPause();break;case MenuPage.Result:DrawResult();break;}}
   GUI.enabled=enabled;GUI.matrix=old;
