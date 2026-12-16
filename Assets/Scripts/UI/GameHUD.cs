@@ -26,6 +26,7 @@ public partial class LumenGame {
   int depth=GUI.depth;
   GUI.depth=-100;
   DrawSceneTransition();
+  if(Event.current.type==EventType.Repaint&&Time.unscaledTime<navigationMessageUntil) GUI.Label(new Rect(0,Screen.height-54,Screen.width,40),navigationMessage,center);
   GUI.depth=depth;
  }
  void RenderSceneView(string path){InitStyles();title.normal.textColor=accent;heading.normal.textColor=accent;Matrix4x4 old=GUI.matrix;Rect frame=GuiFrame();float scale=frame.width/1280f;int pageIndex=System.Array.FindIndex(PageScenes, name=>path=="Assets/Scenes/UI/"+name+".unity");bool game=pageIndex<0;if(!game)DrawCavernBackdrop();GUI.matrix=Matrix4x4.TRS(new Vector3(frame.x,frame.y,0),Quaternion.identity,new Vector3(scale,scale,1));bool enabled=GUI.enabled;GUI.enabled=enabled&&!IsTransitioning&&!loadingPresentation&&path==DesiredScenePath();
@@ -91,7 +92,7 @@ public partial class LumenGame {
   if(Btn(new Rect(64,630,190,55),"QUAY LẠI")){StoreSettings();menuPage=settingsReturn;}if(Btn(new Rect(912,630,304,55),"TÙY CHỈNH ĐIỀU KHIỂN",true)){StoreSettings();menuPage=MenuPage.Controls;}
  }
  float VolumeSlider(string name,float v,float y){GUI.Label(new Rect(90,y,420,36),name+"   "+Mathf.RoundToInt(v*100)+"%",label);float next=GUI.HorizontalSlider(new Rect(90,y+44,485,24),v,0,1);if(!Mathf.Approximately(v,next)){if(name=="Tổng")masterVolume=next;else if(name=="Nhạc nền")musicVolume=next;else sfxVolume=next;StoreSettings();}return next;}
- void DrawPause(){Header("PHIÊU LƯU / TẠM DỪNG","Tạm dừng",CurrentMap.Name+"  •  "+SelectedHero.Name);Fill(new Rect(385,202,510,405),panel);if(Btn(new Rect(420,230,440,58),"TIẾP TỤC",true)){paused=false;body.simulated=true;}if(Btn(new Rect(420,303,440,58),"CÀI ĐẶT")){settingsReturn=MenuPage.Pause;menuPage=MenuPage.Settings;}if(Btn(new Rect(420,376,440,58),"CHƠI LẠI MÀN"))StartMap(stage);if(Btn(new Rect(420,449,440,58),"LƯU VÀ VỀ MENU CHÍNH"))ReturnHome();}
+ void DrawPause(){Header("PHIÊU LƯU / TẠM DỪNG","Tạm dừng",CurrentMap.Name+"  •  "+SelectedHero.Name);Fill(new Rect(385,202,510,405),panel);if(Btn(new Rect(420,230,440,58),"TIẾP TỤC",true)){paused=false;}if(Btn(new Rect(420,303,440,58),"CÀI ĐẶT")){settingsReturn=MenuPage.Pause;menuPage=MenuPage.Settings;}if(Btn(new Rect(420,376,440,58),"CHƠI LẠI MÀN"))StartMap(stage);if(Btn(new Rect(420,449,440,58),"LƯU VÀ VỀ MENU CHÍNH"))ReturnHome();}
  void DrawResult(){
   Header("PHIÊU LƯU / KẾT QUẢ",won?"Hoàn thành màn!":"Bạn đã thất bại",CurrentMap.Name+"  •  Điểm "+score);
   Fill(new Rect(320,185,640,446),panel);
@@ -112,6 +113,7 @@ public partial class LumenGame {
 
 
 public partial class LumenGame {
+ string navigationMessage; float navigationMessageUntil;
  System.Action sceneAction;
  int sceneTransitionPhase;
  float sceneFade,menuFade=0;
@@ -127,7 +129,7 @@ public partial class LumenGame {
   float dt=Mathf.Min(Time.unscaledDeltaTime,.1f);
   if(sceneTransitionPhase==1){
    sceneFade=Mathf.MoveTowards(sceneFade,1,dt/.22f);
-   if(sceneFade>=1){sceneTransitionPhase=2;var action=sceneAction;sceneAction=null;action?.Invoke();SyncPresentation();if(body)body.simulated=false;}
+   if(sceneFade>=1){sceneTransitionPhase=2;var action=sceneAction;sceneAction=null;try {action?.Invoke();SyncPresentation();} catch(System.Exception error){RecoverPresentation(error);}if(body)body.simulated=false;}
   }else{
    if(loadingPresentation)return true;
    sceneFade=Mathf.MoveTowards(sceneFade,0,dt/.38f);

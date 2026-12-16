@@ -48,10 +48,44 @@ public partial class LumenGame {
   if (loadingPresentation || requestedPresentation == path) return;
   requestedPresentation = path;
   loadingPresentation = true;
-  StartCoroutine(LoadPresentation(path));
+  StartCoroutine(LoadPresentationSafely(path));
  }
 
- IEnumerator LoadPresentation(string path) {
+ IEnumerator LoadPresentationSafely(string path) {
+  using var steps = LoadPresentation(path);
+  while (true) {
+   object next;
+   try {
+    if (!steps.MoveNext()) break;
+    next = steps.Current;
+   } catch (System.Exception error) {
+    RecoverPresentation(error);
+    yield break;
+   }
+   yield return next;
+  }
+  loadingPresentation = false;
+ }
+
+ void RecoverPresentation(System.Exception error) {
+  Debug.LogException(error);
+  loadingPresentation = false;
+  sceneAction = null;
+  navigationMessage = "Không mở được màn chơi. Bạn có thể thử lại.";
+  navigationMessageUntil = Time.unscaledTime + 6f;
+  var home = SceneManager.GetSceneByPath(PageScenePath((int)MenuPage.Home));
+  if (home.isLoaded) {
+   started = paused = won = lost = false;
+   menuPage = MenuPage.Home;
+   presentationScene = home;
+   SceneManager.SetActiveScene(home);
+  } else {
+   started = paused = won = lost = false;
+   ConfigureSceneEntry(SceneManager.GetActiveScene());
+  }
+  requestedPresentation = SceneManager.GetActiveScene().path;
+ }
+ System.Collections.Generic.IEnumerator<object> LoadPresentation(string path) {
   // Keep the paused world resident while the pause, settings or result scene is active.
   string worldPath = started ? StageScenePath(stage) : null;
   if (worldPath != null && worldPath != path) {
@@ -67,16 +101,14 @@ public partial class LumenGame {
    next = SceneManager.GetSceneByPath(path);
   }
   if (!next.isLoaded) {
-   Debug.LogError($"DreamJumb scene missing from Build Profiles: {path}");
-   loadingPresentation = false;
-   yield break;
+   throw new System.InvalidOperationException($"DreamJumb scene could not be loaded: {path}");
   }
 
   var previousPresentation = presentationScene;
   var previousWorld = gameplayScene;
   gameplayScene = worldPath == null ? default : SceneManager.GetSceneByPath(worldPath);
   presentationScene = next;
-  SceneManager.SetActiveScene(next);
+  if (!SceneManager.SetActiveScene(next)) throw new System.InvalidOperationException($"Cannot activate {path}");
 
   // Level is a scene-owned root. Move it before unloading any prior scene.
   var owner = gameplayScene.isLoaded ? gameplayScene : next;
