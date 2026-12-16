@@ -13,8 +13,14 @@ public partial class LumenGame : MonoBehaviour {
  void Awake(){ if(instance&&instance!=this){Destroy(gameObject);return;} instance=this;presentationScene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();DontDestroyOnLoad(gameObject);Application.targetFrameRate=60; Screen.orientation=ScreenOrientation.LandscapeLeft; LoadBest();LoadCampaign();LoadSettings();InitAudio(); white=new Texture2D(1,1);white.SetPixel(0,0,Color.white);white.Apply();ground=new Sprite[8];for(int i=0;i<8;i++)ground[i]=LumenSpriteLibrary.Get("Terrain/Stone_"+i,()=>LumenArt.Ground(100+i,i>=6));heroFrames=new Sprite[8];gems=new[]{LumenSpriteLibrary.Get("Collectibles/Crystal_0",()=>LumenArt.Gem(0)),LumenSpriteLibrary.Get("Collectibles/Crystal_1",()=>LumenArt.Gem(1))};slimes=new[]{LumenSpriteLibrary.Get("Enemies/Slime_0",()=>LumenArt.Slime(0)),LumenSpriteLibrary.Get("Enemies/Slime_1",()=>LumenArt.Slime(1))};cam=Camera.main;if(!cam){var cg=new GameObject("Camera");cg.tag="MainCamera";cam=cg.AddComponent<Camera>();}cam.transform.SetParent(transform,true);if(!cam.GetComponent<AudioListener>())cam.gameObject.AddComponent<AudioListener>();cam.orthographic=true;cam.orthographicSize=4.2f;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.05f,.13f,.2f);int entry=ConfigureSceneEntry(presentationScene);Build(entry,true);SyncPresentation();}
  void Update(){ if(TickSceneTransition())return; if(loadingPresentation)return; if(requestedPresentation!=DesiredScenePath()){BeginSceneTransition(()=>{});return;} if(advancePending){advancePending=false;FinishMap();return;}
   if(Input.GetKeyDown(KeyCode.Escape)&&started&&!lost&&!won){paused=!paused;body.simulated=false;if(paused){ResetTouchControls();menuPage=MenuPage.Pause;SaveProgress();}}
-  if(!started||paused||won||lost){ResetTouchControls();return;}  ReadFrameInput();TickSkill(Time.deltaTime);AnimateFrame();TickVfx(Time.deltaTime);
-  if(body.position.y<-3f){iframes=0;shielded=false;Damage();}
+  if(!started||paused||won||lost){ResetTouchControls();return;}
+  if(pendingSecretTravel!=0){
+   bool enter=pendingSecretTravel>0;
+   pendingSecretTravel=0;
+   BeginSceneTransition(()=>TravelToSecretRoom(enter));
+   return;
+  }  ReadFrameInput();TickSkill(Time.deltaTime);AnimateFrame();TickVfx(Time.deltaTime);
+  if(body.position.y<(insideSecretRoom?-15f:-3f)){insideSecretRoom=false;iframes=0;shielded=false;Damage();}
  }
 
 }

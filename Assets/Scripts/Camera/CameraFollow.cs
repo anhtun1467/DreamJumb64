@@ -26,6 +26,7 @@ public partial class LumenGame {
  Vector3 cameraVelocity;
  Vector3 CameraTarget(){
   float half=cam.orthographicSize*cam.aspect,lookAhead=started&&!paused&&body?Mathf.Clamp(body.linearVelocity.x*.20f,-1.35f,1.35f):0;
+  if(insideSecretRoom)return new Vector3(chamberCenter,ChamberFloorTop+2.0f,-10);
   float x=ViewportRules.CameraX(hero.transform.position.x+lookAhead,half,CurrentMap.Width);
   float y=Mathf.Clamp(hero.transform.position.y+1.45f,3.6f,5.8f);
   return new Vector3(x,y,-10);

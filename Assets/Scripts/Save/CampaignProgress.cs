@@ -1,9 +1,10 @@
 using UnityEngine;
 public partial class LumenGame {
  const string StarsKey="Lumen.Stars.";
+ int mainGemCount;
  int resultStars;int resultCollected;int resultTotal;
- int CollectedGems(){int count=0;foreach(var item in items)if(!item.go.activeSelf)count++;return count;}
- int GemGoal=>CampaignRules.GemGoal(items.Count);
+ int CollectedGems(){int count=0;for(int i=0;i<mainGemCount;i++)if(!items[i].go.activeSelf)count++;return count;}
+ int GemGoal=>CampaignRules.GemGoal(mainGemCount);
  bool IsCompleted(int n)=>CampaignRules.IsCompleted(completedMask,n,MapCatalog.All.Length);
  bool CanPlay(int n)=>CampaignRules.CanPlay(completedMask,n,MapCatalog.All.Length);
  int FirstUnfinished()=>CampaignRules.FirstUnfinished(completedMask,MapCatalog.All.Length);
@@ -11,7 +12,7 @@ public partial class LumenGame {
  string StarText(int n)=>new string('★',Mathf.Clamp(n,0,3))+new string('☆',3-Mathf.Clamp(n,0,3));
  int RegionStars(int region){int total=0;for(int j=1;j<=MapCatalog.StagesPerRegion;j++)total+=BestStars(region*MapCatalog.StagesPerRegion+j);return total;}
  void RecordStageResult(){
-  resultCollected=CollectedGems();resultTotal=items.Count;
+  resultCollected=CollectedGems();resultTotal=mainGemCount;
   resultStars=CampaignRules.CalculateStars(true,resultCollected,resultTotal,hp,SelectedHero.Health);
   int bestStars=Mathf.Max(resultStars,BestStars(stage));PlayerPrefs.SetInt(StarsKey+stage,bestStars);
  }
