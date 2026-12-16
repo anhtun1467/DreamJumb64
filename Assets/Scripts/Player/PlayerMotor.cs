@@ -7,7 +7,7 @@ public partial class LumenGame {
  bool jumpHeld,wasGrounded;float jumpLock;int climbInput;
  void ResetMovement(){jumpHeld=wasGrounded=false;jumpLock=0;climbInput=0;ResetTouchControls();}
  void FixedUpdate(){
-  if(IsTransitioning||!started||paused||won||lost||!body||!body.simulated)return;
+  if(IsTransitioning||loadingPresentation||!started||paused||won||lost||!body||!body.simulated)return;
   float dt=Time.fixedDeltaTime;jumpLock=Mathf.Max(0,jumpLock-dt);
   var bounds=capsule.bounds;var foot=new Vector2(bounds.center.x,bounds.min.y+.075f);
   var cast=Physics2D.BoxCast(foot,new Vector2(bounds.size.x*.82f,.10f),0,Vector2.down,.15f,1<<GroundLayer);

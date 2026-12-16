@@ -21,9 +21,10 @@ public partial class LumenGame{
 }
 public partial class LumenGame {
  class AmbientLight{public SpriteRenderer Renderer;public Vector3 BaseScale;public Color Color;public float Phase;}
+ readonly List<Transform> swayingPlants=new List<Transform>();
  readonly List<AmbientLight> ambientLights=new List<AmbientLight>();
  SpriteRenderer portalAura;
- void ResetAmbient(){ambientLights.Clear();portalAura=null;}
+ void ResetAmbient(){ambientLights.Clear();swayingPlants.Clear();portalAura=null;}
  void RegisterGlow(SpriteRenderer sr,float phase){
   ambientLights.Add(new AmbientLight{Renderer=sr,BaseScale=sr.transform.localScale,Color=sr.color,Phase=phase});
  }
@@ -31,7 +32,7 @@ public partial class LumenGame {
   var sprite=LumenSpriteLibrary.Get("Effects/SkillRing",()=>LumenArt.SkillRing());
   portalAura=SpriteObj("Portal aura",sprite,position,3,groups["Effects"]);
   portalAura.transform.localScale=new Vector3(1.5f,2.5f,1);
-  portalAura.color=new Color(.4f,.95f,1,.55f);
+  Color portalColor=CavernPalette;portalColor.a=.68f;portalAura.color=portalColor;
   RegisterGlow(portalAura,0);
  }
  void TickAmbient(float t){
@@ -43,6 +44,11 @@ public partial class LumenGame {
    float phase=i*1.79f;float pulse=.75f+.25f*Mathf.Sin(t*1.9f+phase);
    m.position=origin+new Vector2(Mathf.Sin(t*.57f+phase)*.36f,Mathf.Sin(t*.92f+phase)*.26f);
    m.localScale=Vector3.one*(.30f+.16f*pulse);
+  }
+  if (visualQuality > 0) foreach (var plant in swayingPlants) {
+   if (!plant || plant.position.x < left || plant.position.x > right) continue;
+   float sway = Mathf.Sin(t*1.6f+plant.position.x*.68f)*4f;
+   plant.localRotation = Quaternion.Euler(0,0,sway);
   }
   foreach(var entry in ambientLights){
    var sr=entry.Renderer;if(!sr)continue;

@@ -36,3 +36,8 @@ Tên hiển thị DreamJumb thay cho Lumen Caverns. Tên file scene và khóa l�
 - Nền parallax 3 lớp tái sử dụng tile theo kích thước sprite và vùng nhìn, đối xứng ở mép ghép; luôn có tile bao phủ cả viewport.
 - Camera bám mượt, đổi tỷ lệ theo kích thước màn hình; menu và cảm ứng dùng chung phép chuyển đổi Safe Area.
 - Chuyển màn fade-in/out, thêm hiệu ứng cổng, tinh thể phát sáng và bào tử chuyển động; không đổi địa hình hoặc tiến trình đã lưu.
+
+## Scene riêng
+- Mở Assets/Scenes/UI/Home.unity rồi bấm Play. Tám scene giao diện và chín scene màn chơi được đăng ký trong Build Profiles.
+- Scene tạm dừng, cài đặt và kết quả được nạp additive để giữ màn đang chơi. Dữ liệu và camera được giữ xuyên scene.
+- Dùng DreamJumb > Register Game Scenes để khôi phục danh sách nếu đã thay đổi Build Profiles.

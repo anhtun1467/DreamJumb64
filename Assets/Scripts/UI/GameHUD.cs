@@ -3,7 +3,7 @@ public partial class LumenGame {
  enum MenuPage{Home,Maps,Stages,Characters,Settings,Controls,Pause,Result}
  MenuPage menuPage=MenuPage.Home,settingsReturn=MenuPage.Home;int selectedMap=1,selectedRegion=0;
  GUIStyle small,heading,center,description,navButton;
- readonly Color panel=new Color(.045f,.105f,.16f,.96f),accent=new Color(.44f,.96f,.81f),muted=new Color(.57f,.7f,.76f);
+ readonly Color panel=new Color(.045f,.105f,.16f,.96f),muted=new Color(.57f,.7f,.76f);
  void Fill(Rect r,Color c){GUI.color=c;GUI.DrawTexture(r,white);GUI.color=Color.white;}
  void InitStyles(){
   if(title!=null)return;title=new GUIStyle(GUI.skin.label){fontSize=56,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleCenter};title.normal.textColor=accent;
@@ -15,17 +15,30 @@ public partial class LumenGame {
  }
  bool Btn(Rect r,string text,bool primary=false,bool enabled=true){bool old=GUI.enabled;GUI.enabled=enabled;if(primary&&enabled)GUI.backgroundColor=accent;bool pressed=GUI.Button(r,text,button);GUI.backgroundColor=Color.white;GUI.enabled=old;return pressed;}
  void Header(string eyebrow,string name,string detail){GUI.Label(new Rect(64,32,1100,30),eyebrow,small);GUI.Label(new Rect(64,60,1150,58),name,heading);GUI.Label(new Rect(64,119,1150,35),detail,small);Fill(new Rect(64,159,1152,2),new Color(.17f,.38f,.42f));}
- void OnGUI(){if(white==null)return;InitStyles();Matrix4x4 old=GUI.matrix;Rect frame=GuiFrame();float scale=frame.width/1280f;bool game=started&&!paused&&!lost&&!won;if(!game)Fill(new Rect(0,0,Screen.width,Screen.height),new Color(.015f,.046f,.08f,.90f));GUI.matrix=Matrix4x4.TRS(new Vector3(frame.x,frame.y,0),Quaternion.identity,new Vector3(scale,scale,1));bool enabled=GUI.enabled;GUI.enabled=enabled&&!IsTransitioning;
+ Color accent = new Color(.44f,.96f,.81f);
+ public static void DrawActiveView(DreamJumbSceneView view) {
+  if (!instance || instance.white == null) return;
+  instance.accent = view.Accent;
+  instance.RenderSceneView(view.gameObject.scene.path);
+ }
+ void OnGUI(){
+  if (white==null || center==null) return;
+  int depth=GUI.depth;
+  GUI.depth=-100;
+  DrawSceneTransition();
+  GUI.depth=depth;
+ }
+ void RenderSceneView(string path){InitStyles();title.normal.textColor=accent;heading.normal.textColor=accent;Matrix4x4 old=GUI.matrix;Rect frame=GuiFrame();float scale=frame.width/1280f;int pageIndex=System.Array.FindIndex(PageScenes, name=>path=="Assets/Scenes/UI/"+name+".unity");bool game=pageIndex<0;if(!game)DrawCavernBackdrop();GUI.matrix=Matrix4x4.TRS(new Vector3(frame.x,frame.y,0),Quaternion.identity,new Vector3(scale,scale,1));bool enabled=GUI.enabled;GUI.enabled=enabled&&!IsTransitioning&&!loadingPresentation&&path==DesiredScenePath();
   if(started&&!paused&&!lost&&!won)DrawHUD();
-  else{if(lost||won)menuPage=MenuPage.Result;switch(menuPage){case MenuPage.Home:DrawHome();break;case MenuPage.Characters:DrawCharacters();break;case MenuPage.Maps:DrawMaps();break;case MenuPage.Stages:DrawStages();break;case MenuPage.Settings:DrawSettings();break;case MenuPage.Controls:DrawControlsSettings();break;case MenuPage.Pause:DrawPause();break;case MenuPage.Result:DrawResult();break;}}
-  GUI.enabled=enabled;GUI.matrix=old;DrawSceneTransition();
+  else{switch((MenuPage)pageIndex){case MenuPage.Home:DrawHome();break;case MenuPage.Characters:DrawCharacters();break;case MenuPage.Maps:DrawMaps();break;case MenuPage.Stages:DrawStages();break;case MenuPage.Settings:DrawSettings();break;case MenuPage.Controls:DrawControlsSettings();break;case MenuPage.Pause:DrawPause();break;case MenuPage.Result:DrawResult();break;}}
+  GUI.enabled=enabled;GUI.matrix=old;
  }
  void DrawHUD(){Fill(new Rect(0,0,1280,58),panel);GUI.Label(new Rect(20,11,325,38),SelectedHero.Name+"  "+new string('●',Mathf.Max(0,hp))+new string('○',Mathf.Max(0,SelectedHero.Health-hp)),label);GUI.Label(new Rect(355,14,395,35),CurrentMap.Name+"  •  Màn "+((stage-1)%MapCatalog.StagesPerRegion+1),small);GUI.Label(new Rect(840,10,340,38),"Tinh thể "+CollectedGems()+"/"+items.Count+"  •  Điểm "+score,label);if(Btn(new Rect(1192,7,66,44),"II")){paused=true;ResetTouchControls();body.simulated=false;menuPage=MenuPage.Pause;SaveProgress();}
   DrawMobileControls();
   if(shielded)GUI.Label(new Rect(25,72,450,35),"KHIÊN ĐANG HOẠT ĐỘNG",label);
  }
  void DrawHome(){GUI.Label(new Rect(0,78,1280,78),"DREAMJUMB",title);GUI.Label(new Rect(0,160,1280,40),"HÀNH TRÌNH KHÁM PHÁ HANG ĐỘNG",center);
-  Fill(new Rect(385,220,510,340),panel);
+  Fill(new Rect(384,218,512,344),new Color(.24f,.58f,.55f,.55f));Fill(new Rect(386,220,508,340),panel);
   if(Btn(new Rect(420,244,440,58),"CHƠI MỚI",true)){selectedRegion=0;selectedMap=1;heroIndex=0;menuPage=MenuPage.Maps;}
   if(Btn(new Rect(420,316,440,58),HasSave?"TIẾP TỤC":"TIẾP TỤC (CHƯA CÓ LƯU)",false,HasSave))ContinueGame();
   if(Btn(new Rect(420,388,440,58),"CÀI ĐẶT")){settingsReturn=MenuPage.Home;menuPage=MenuPage.Settings;}
@@ -114,8 +127,9 @@ public partial class LumenGame {
   float dt=Mathf.Min(Time.unscaledDeltaTime,.1f);
   if(sceneTransitionPhase==1){
    sceneFade=Mathf.MoveTowards(sceneFade,1,dt/.22f);
-   if(sceneFade>=1){sceneTransitionPhase=2;var action=sceneAction;sceneAction=null;action?.Invoke();if(body)body.simulated=false;}
+   if(sceneFade>=1){sceneTransitionPhase=2;var action=sceneAction;sceneAction=null;action?.Invoke();SyncPresentation();if(body)body.simulated=false;}
   }else{
+   if(loadingPresentation)return true;
    sceneFade=Mathf.MoveTowards(sceneFade,0,dt/.38f);
    if(sceneFade<=0){sceneTransitionPhase=0;ResetTouchControls();if(body)body.simulated=started&&!paused&&!won&&!lost;}
   }
@@ -132,7 +146,32 @@ public partial class LumenGame {
   if(IsTransitioning&&sceneFade>.8f){
    Rect frame=GuiFrame();float k=frame.width/1280f;
    var style=new GUIStyle(center){fontSize=Mathf.Max(12,Mathf.RoundToInt(25*k)),alignment=TextAnchor.MiddleCenter};
-   GUI.color=new Color(1,1,1,Mathf.Clamp01((sceneFade-.8f)*5));GUI.Label(new Rect(frame.x,frame.y+frame.height*.46f,frame.width,frame.height*.09f),sceneTransitionPhase==1?"ĐANG CHUYỂN CẢNH":CurrentMap.Name.ToUpperInvariant(),style);GUI.color=Color.white;
+   GUI.color=new Color(1,1,1,Mathf.Clamp01((sceneFade-.8f)*5));GUI.Label(new Rect(frame.x,frame.y+frame.height*.46f,frame.width,frame.height*.09f),sceneTransitionPhase==1||loadingPresentation?"ĐANG CHUYỂN CẢNH":started&&!paused&&!won&&!lost?CurrentMap.Name.ToUpperInvariant():"DREAMJUMB",style);GUI.color=Color.white;
   }
+ }
+}
+public partial class LumenGame {
+ Texture2D cavernGradient;
+ Color CavernPalette {
+  get {
+   int region = (Mathf.Max(1,stage)-1)/MapCatalog.StagesPerRegion;
+   if (region == 0) return new Color(.40f, .96f, .69f);
+   if (region == 1) return new Color(.96f, .62f, .43f);
+   return new Color(.70f, .58f, 1f);
+  }
+ }
+ void DrawCavernBackdrop() {
+  if (Event.current.type != EventType.Repaint) return;
+  if (!cavernGradient) {
+   cavernGradient = new Texture2D(1, 64, TextureFormat.RGBA32, false);
+   cavernGradient.wrapMode = TextureWrapMode.Clamp;
+   cavernGradient.filterMode = FilterMode.Bilinear;
+   for (int i = 0; i < 64; i++) {
+    float t = i / 63f;
+    cavernGradient.SetPixel(0, i, new Color(.012f, .033f + .028f*t, .065f + .04f*t, .75f + .19f*Mathf.Abs(t*2-1)));
+   }
+   cavernGradient.Apply(false, true);
+  }
+  GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), cavernGradient);
  }
 }
