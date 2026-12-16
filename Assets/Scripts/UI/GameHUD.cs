@@ -69,7 +69,7 @@ public partial class LumenGame {
  }
  void DrawCharacters(){Header("BƯỚC 3 / NHÂN VẬT","Chọn nhân vật",MapCatalog.All[selectedMap-1].Name+"  •  E: kỹ năng");
   for(int i=0;i<HeroCatalog.All.Length;i++){var h=HeroCatalog.All[i];float x=64+i*294;Rect card=new Rect(x,190,270,385);Fill(card,panel);Fill(new Rect(x,190,270,4),i==heroIndex?h.Accent:new Color(.18f,.32f,.39f));
-   var sprite=Resources.Load<Sprite>("Lumen/Characters/"+h.Id+"/Run_0");if(!sprite)sprite=heroFrames[0];if(sprite)GUI.DrawTexture(new Rect(x+82,210,106,135),sprite.texture,ScaleMode.ScaleToFit);
+   var sprite=LumenArt.PolishedHero(i,0,0);if(sprite)GUI.DrawTexture(new Rect(x+82,210,106,135),sprite.texture,ScaleMode.ScaleToFit);
    GUI.Label(new Rect(x+15,352,240,35),h.Name+"  /  "+h.Role,label);GUI.Label(new Rect(x+15,389,240,28),"Máu "+h.Health+"   Tốc "+h.Speed.ToString("0.0")+"   Nhảy "+h.Jump.ToString("0.0"),small);
    GUI.Label(new Rect(x+15,421,240,32),h.Skill+" • "+h.Cooldown+" giây",label);GUI.Label(new Rect(x+15,458,240,56),h.Description,description);
    if(Btn(new Rect(x+15,521,240,43),i==heroIndex?"ĐÃ CHỌN":"CHỌN",i==heroIndex))heroIndex=i;
