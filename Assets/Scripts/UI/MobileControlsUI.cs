@@ -39,7 +39,7 @@ public partial class LumenGame{
   float sz=GUI.HorizontalSlider(new Rect(570,249,600,25),mobileControlScale,.8f,1.2f);if(!Mathf.Approximately(sz,mobileControlScale)){mobileControlScale=sz;StoreControlSettings();}
   GUI.Label(new Rect(570,291,600,30),"Độ hiện rõ: "+Mathf.RoundToInt(mobileControlOpacity*100)+"%",label);
   float alpha=GUI.HorizontalSlider(new Rect(570,329,600,25),mobileControlOpacity,.35f,1);if(!Mathf.Approximately(alpha,mobileControlOpacity)){mobileControlOpacity=alpha;StoreControlSettings();}
-  bool show=GUI.Toggle(new Rect(90,326,450,40),showDesktopControls,"  Hiện nút khi chơi trên máy tính",new GUIStyle(GUI.skin.toggle){font=label.font,fontSize=18});if(show!=showDesktopControls){showDesktopControls=show;StoreControlSettings();}
+  bool show=GUI.Toggle(new Rect(90,326,450,40),showDesktopControls,"  Hiện nút khi chơi trên máy tính",settingsToggle);if(show!=showDesktopControls){showDesktopControls=show;StoreControlSettings();}
   if(Btn(new Rect(90,368,265,31),"KHÔI PHỤC MẶC ĐỊNH")){mobileControlMode=0;mobileControlScale=1;mobileControlOpacity=.76f;showDesktopControls=true;StoreControlSettings();}
   DrawMobileControls(true);if(Btn(new Rect(517,630,246,55),"QUAY LẠI",true)){StoreControlSettings();menuPage=MenuPage.Settings;}
  }

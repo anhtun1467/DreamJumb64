@@ -33,7 +33,7 @@ public partial class LumenGame {
   touchLeft=touchRight=touchUp=touchDown=false;touchAxis=0;stickValue=Vector2.zero;bool j=false,k=false;seenPointers.Clear();
   if(!ControlsVisible){ResetTouchControls();return;}
   var l=ControlLayout();
-  foreach(var touch in Input.touches){if(touch.phase==TouchPhase.Ended||touch.phase==TouchPhase.Canceled){activePointers.Remove(touch.fingerId);continue;}ReadPointer(touch.fingerId,LogicalPoint(touch.position),touch.phase==TouchPhase.Began,l,ref j,ref k);}
+  for(int i=0,n=Input.touchCount;i<n;i++){var touch=Input.GetTouch(i);if(touch.phase==TouchPhase.Ended||touch.phase==TouchPhase.Canceled){activePointers.Remove(touch.fingerId);continue;}ReadPointer(touch.fingerId,LogicalPoint(touch.position),touch.phase==TouchPhase.Began,l,ref j,ref k);}
   if(Input.touchCount==0&&Input.GetMouseButton(0))ReadPointer(-999,LogicalPoint(Input.mousePosition),Input.GetMouseButtonDown(0),l,ref j,ref k);
   removedPointers.Clear();foreach(var id in activePointers.Keys)if(!seenPointers.Contains(id))removedPointers.Add(id);foreach(var id in removedPointers)activePointers.Remove(id);
   if(mobileControlMode==1){touchAxis=stickValue.x;touchLeft=touchAxis<-.12f;touchRight=touchAxis>.12f;touchUp=stickValue.y<-.4f;touchDown=stickValue.y>.4f;}

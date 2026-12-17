@@ -8,9 +8,25 @@ public partial class LumenGame {
   PlayerPrefs.SetInt(SavePrefix+"LayoutVersion",2);PlayerPrefs.SetInt(SavePrefix+"Exists",1);PlayerPrefs.SetInt(SavePrefix+"Hero",heroIndex);PlayerPrefs.SetInt(SavePrefix+"Map",stage);PlayerPrefs.SetInt(SavePrefix+"HP",Mathf.Max(1,hp));PlayerPrefs.SetInt(SavePrefix+"Score",score);PlayerPrefs.SetInt(SavePrefix+"Checkpoint",checkpointSet?1:0);
   PlayerPrefs.SetInt(SavePrefix+"BossHp",bossHp);
   var collected=new List<string>();for(int i=0;i<items.Count;i++)if(!items[i].go.activeSelf)collected.Add(i.ToString());PlayerPrefs.SetString(SavePrefix+"Gems",string.Join(",",collected));
-  var defeated=new List<string>();for(int i=0;i<enemies.Count;i++)if(!enemies[i].body.gameObject.activeSelf)defeated.Add(i.ToString());PlayerPrefs.SetString(SavePrefix+"Enemies",string.Join(",",defeated));PlayerPrefs.Save();
+  var defeated=new List<string>();for(int i=0;i<enemies.Count;i++)if(!enemies[i].body.gameObject.activeSelf)defeated.Add(i.ToString());PlayerPrefs.SetString(SavePrefix+"Enemies",string.Join(",",defeated));QueuePreferencesFlush();
  }
  bool restoringSavedRun;
+ float preferencesDeadline=-1f;
+
+ void QueuePreferencesFlush(){
+  if(preferencesDeadline<0)preferencesDeadline=Time.realtimeSinceStartup+.75f;
+ }
+
+ void FlushPreferences(){
+  if(preferencesDeadline<0)return;
+  PlayerPrefs.Save();
+  preferencesDeadline=-1f;
+ }
+
+ void TickPreferences(){
+  if(preferencesDeadline>=0&&Time.realtimeSinceStartup>=preferencesDeadline
+     &&!IsTransitioning&&!loadingPresentation)FlushPreferences();
+ }
 
  void ContinueGame(){
   if(HasSave)BeginSceneTransition(()=>{
@@ -42,13 +58,30 @@ public partial class LumenGame {
   foreach(var v in PlayerPrefs.GetString(SavePrefix+"Gems","").Split(','))if(int.TryParse(v,out int i)&&i>=0&&i<items.Count)items[i].go.SetActive(false);
   foreach(var v in PlayerPrefs.GetString(SavePrefix+"Enemies","").Split(','))if(int.TryParse(v,out int i)&&i>=0&&i<enemies.Count)enemies[i].body.gameObject.SetActive(false);
  }
- void StartMap(int number){if(CanPlay(number))BeginSceneTransition(()=>StartMapNow(number));} void StartMapNow(int number){if(!CanPlay(number))return;started=true;paused=false;menuPage=MenuPage.Home;Build(number,true);SaveProgress();}
+ void StartMap(int number){
+  if(!CanPlay(number))return;
+  BeginSceneTransition(()=>{
+   restoringSavedRun=true;
+   StartCoroutine(RunPresentationSteps(StartMapSteps(number),true));
+  });
+ }
+
+ IEnumerator<object> StartMapSteps(int number){
+  started=true;
+  paused=false;
+  menuPage=MenuPage.Home;
+  using(var build=BuildLevelSteps(number,true)){
+   while(build.MoveNext())yield return build.Current;
+  }
+  restoringSavedRun=false;
+  SaveProgress();
+ }
  void FinishMap(){won=true;body.simulated=false;menuPage=MenuPage.Result;RecordStageResult();completedMask|=1<<(stage-1);PlayerPrefs.SetInt("Lumen.Completed",completedMask);RecordBest();PlayEffect("win");
   int next=FirstUnfinished();if(next>0){PlayerPrefs.DeleteKey(SavePrefix+"BossHp");PlayerPrefs.SetInt(SavePrefix+"LayoutVersion",2);PlayerPrefs.SetInt(SavePrefix+"Exists",1);PlayerPrefs.SetInt(SavePrefix+"Hero",heroIndex);PlayerPrefs.SetInt(SavePrefix+"Map",next);PlayerPrefs.SetInt(SavePrefix+"HP",SelectedHero.Health);PlayerPrefs.SetInt(SavePrefix+"Score",0);PlayerPrefs.SetInt(SavePrefix+"Checkpoint",0);PlayerPrefs.SetString(SavePrefix+"Gems","");PlayerPrefs.SetString(SavePrefix+"Enemies","");}
-  else PlayerPrefs.SetInt(SavePrefix+"Exists",0);PlayerPrefs.Save();
+  else PlayerPrefs.SetInt(SavePrefix+"Exists",0);QueuePreferencesFlush();
  }
  void ReturnHome(){SaveProgress();started=false;paused=false;won=lost=false;menuPage=MenuPage.Home;if(body)body.simulated=false;}
- void OnApplicationPause(bool state){if(state){SaveProgress();StoreSettings();}}
- void OnApplicationQuit(){SaveProgress();StoreSettings();}
+ void OnApplicationPause(bool state){if(state){SaveProgress();StoreSettings();FlushPreferences();}}
+ void OnApplicationQuit(){SaveProgress();StoreSettings();FlushPreferences();}
 }
 

@@ -23,5 +23,5 @@ public partial class LumenGame {
  Vector2 LogicalPoint(Vector2 screenPoint){Rect frame=GuiFrame();float k=frame.width/1280f;return(new Vector2(screenPoint.x,Screen.height-screenPoint.y)-frame.position)/k;}
  bool ControlsVisible=>Application.isMobilePlatform||showDesktopControls;
  void LoadControlSettings(){mobileControlMode=Mathf.Clamp(PlayerPrefs.GetInt("Lumen.ControlMode",0),0,1);mobileControlScale=Mathf.Clamp(PlayerPrefs.GetFloat("Lumen.ControlScale",1),.8f,1.2f);mobileControlOpacity=Mathf.Clamp(PlayerPrefs.GetFloat("Lumen.ControlOpacity",.76f),.35f,1);showDesktopControls=PlayerPrefs.GetInt("Lumen.DesktopControls",1)!=0;}
- void StoreControlSettings(){PlayerPrefs.SetInt("Lumen.ControlMode",mobileControlMode);PlayerPrefs.SetFloat("Lumen.ControlScale",mobileControlScale);PlayerPrefs.SetFloat("Lumen.ControlOpacity",mobileControlOpacity);PlayerPrefs.SetInt("Lumen.DesktopControls",showDesktopControls?1:0);PlayerPrefs.Save();}
+ void StoreControlSettings(){PlayerPrefs.SetInt("Lumen.ControlMode",mobileControlMode);PlayerPrefs.SetFloat("Lumen.ControlScale",mobileControlScale);PlayerPrefs.SetFloat("Lumen.ControlOpacity",mobileControlOpacity);PlayerPrefs.SetInt("Lumen.DesktopControls",showDesktopControls?1:0);QueuePreferencesFlush();}
 }

@@ -35,8 +35,10 @@ public partial class LumenGame {
   Color portalColor=CavernPalette;portalColor.a=.68f;portalAura.color=portalColor;
   RegisterGlow(portalAura,0);
  }
+ float nextAmbientTick;
  void TickAmbient(float t){
-  if(!cam||!level)return;
+  if(!cam||!level||restoringSavedRun||t<nextAmbientTick)return;
+  nextAmbientTick=t+1f/30f;
   float left=cam.transform.position.x-cam.orthographicSize*cam.aspect-2,right=cam.transform.position.x+cam.orthographicSize*cam.aspect+2;
   for(int i=0;i<motes.Count;i++){
    var m=motes[i];if(!m||!m.gameObject.activeSelf)continue;var origin=moteOrigins[i];
@@ -52,7 +54,7 @@ public partial class LumenGame {
   }
   foreach(var entry in ambientLights){
    var sr=entry.Renderer;if(!sr)continue;
-   sr.enabled=visualQuality>0;if(!sr.enabled||sr.transform.position.x<left||sr.transform.position.x>right)continue;
+   if(sr.enabled!=(visualQuality>0))sr.enabled=visualQuality>0;if(!sr.enabled||sr.transform.position.x<left||sr.transform.position.x>right)continue;
    float pulse=.85f+.15f*Mathf.Sin(t*2.1f+entry.Phase);
    sr.transform.localScale=entry.BaseScale*pulse;var col=entry.Color;col.a*=pulse;sr.color=col;
   }
