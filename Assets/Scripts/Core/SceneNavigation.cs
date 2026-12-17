@@ -48,23 +48,48 @@ public partial class LumenGame {
   if (loadingPresentation || requestedPresentation == path) return;
   requestedPresentation = path;
   loadingPresentation = true;
-  StartCoroutine(LoadPresentationSafely(path));
+  StartCoroutine(RunPresentationSteps(LoadPresentation(path),false));
  }
 
- IEnumerator LoadPresentationSafely(string path) {
-  using var steps = LoadPresentation(path);
-  while (true) {
-   object next;
-   try {
-    if (!steps.MoveNext()) break;
-    next = steps.Current;
-   } catch (System.Exception error) {
-    RecoverPresentation(error);
-    yield break;
+ AsyncOperation pendingUnitySceneOperation;
+
+ IEnumerator RunPresentationSteps(System.Collections.Generic.IEnumerator<object> steps,bool restoring){
+  using(steps){
+   while(true){
+    object next;
+    try {
+     if(!steps.MoveNext())break;
+     next=steps.Current;
+    }catch(System.Exception error){
+     restoringSavedRun=false;
+     RecoverPresentation(error);
+     yield break;
+    }
+    if(next is AsyncOperation operation){
+     pendingUnitySceneOperation=operation;
+     float deadline=Time.realtimeSinceStartup+20f;
+     while(!operation.isDone&&Time.realtimeSinceStartup<deadline)yield return null;
+     if(!operation.isDone){
+      restoringSavedRun=false;
+      if(SceneManager.GetActiveScene().path==requestedPresentation){
+       loadingPresentation=false;
+      }else{
+       RecoverPresentation(new System.TimeoutException("Unity scene operation did not complete within 20 seconds."));
+      }
+      yield break;
+     }
+     pendingUnitySceneOperation=null;
+    }else{
+     yield return next;
+    }
    }
-   yield return next;
   }
-  loadingPresentation = false;
+  if(restoring){
+   restoringSavedRun=false;
+   SyncPresentation();
+  }else{
+   loadingPresentation=false;
+  }
  }
 
  void RecoverPresentation(System.Exception error) {

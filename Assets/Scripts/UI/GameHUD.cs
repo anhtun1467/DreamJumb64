@@ -144,6 +144,11 @@ public partial class LumenGame {
  bool IsTransitioning=>sceneTransitionPhase!=0;
  void BeginSceneTransition(System.Action action){
   if(IsTransitioning||action==null)return;
+  if(pendingUnitySceneOperation!=null&&!pendingUnitySceneOperation.isDone){
+   navigationMessage="Unity vẫn đang tải cảnh. Hãy thử lại sau khi tải xong.";
+   navigationMessageUntil=Time.unscaledTime+6f;
+   return;
+  }
   sceneAction=action;sceneTransitionPhase=1;sceneFade=0;ResetTouchControls();
   if(body)body.simulated=false;
  }
@@ -152,9 +157,9 @@ public partial class LumenGame {
   float dt=Mathf.Min(Time.unscaledDeltaTime,.1f);
   if(sceneTransitionPhase==1){
    sceneFade=Mathf.MoveTowards(sceneFade,1,dt/.22f);
-   if(sceneFade>=1){sceneTransitionPhase=2;var action=sceneAction;sceneAction=null;try {action?.Invoke();SyncPresentation();} catch(System.Exception error){RecoverPresentation(error);}if(body)body.simulated=false;}
+   if(sceneFade>=1){sceneTransitionPhase=2;var action=sceneAction;sceneAction=null;try {action?.Invoke();if(!restoringSavedRun)SyncPresentation();} catch(System.Exception error){RecoverPresentation(error);}if(body)body.simulated=false;}
   }else{
-   if(loadingPresentation)return true;
+   if(loadingPresentation||restoringSavedRun)return true;
    sceneFade=Mathf.MoveTowards(sceneFade,0,dt/.38f);
    if(sceneFade<=0){sceneTransitionPhase=0;ResetTouchControls();if(body)body.simulated=started&&!paused&&!won&&!lost;}
   }
@@ -171,7 +176,7 @@ public partial class LumenGame {
   if(IsTransitioning&&sceneFade>.8f){
    Rect frame=GuiFrame();float k=frame.width/1280f;
    var style=new GUIStyle(center){fontSize=Mathf.Max(12,Mathf.RoundToInt(25*k)),alignment=TextAnchor.MiddleCenter};
-   GUI.color=new Color(1,1,1,Mathf.Clamp01((sceneFade-.8f)*5));GUI.Label(new Rect(frame.x,frame.y+frame.height*.46f,frame.width,frame.height*.09f),sceneTransitionPhase==1||loadingPresentation?"ĐANG CHUYỂN CẢNH":started&&!paused&&!won&&!lost?CurrentMap.Name.ToUpperInvariant():"DREAMJUMB",style);GUI.color=Color.white;
+   GUI.color=new Color(1,1,1,Mathf.Clamp01((sceneFade-.8f)*5));GUI.Label(new Rect(frame.x,frame.y+frame.height*.46f,frame.width,frame.height*.09f),sceneTransitionPhase==1||loadingPresentation||restoringSavedRun?"ĐANG CHUYỂN CẢNH":started&&!paused&&!won&&!lost?CurrentMap.Name.ToUpperInvariant():"DREAMJUMB",style);GUI.color=Color.white;
   }
  }
 }
