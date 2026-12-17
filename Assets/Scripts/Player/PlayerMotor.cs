@@ -29,7 +29,7 @@ public partial class LumenGame {
   wasGrounded=grounded;coyote=grounded?.14f:Mathf.Max(0,coyote-dt);
   UpdateMovingPlatforms(cast);UpdateEnemyPatrols();
   if(MoveOnLadder(climbInput))return;
-  float goal=inputX*SelectedHero.Speed*(Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift)?1.13f:1f);
+  float goal=inputX*SelectedHero.Speed;
   float vx=MovementRules.Step(body.linearVelocity.x,goal,grounded?(Mathf.Abs(inputX)>.01f?48f:72f):30f,dt),vy=body.linearVelocity.y;
   body.gravityScale=MovementRules.Gravity(vy,jumpHeld||(heroIndex==2&&skillTime>0),heroIndex==3&&skillTime>0&&!grounded);
   if(jumpBuffer>0&&coyote>0){vy=SelectedHero.Jump;PlayEffect("jump");SpawnBurst(foot,new Color(.7f,1,.85f),5,.23f);jumpBuffer=coyote=0;jumpLock=.11f;grounded=false;}
