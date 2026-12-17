@@ -9,6 +9,7 @@ public partial class LumenGame {
   var fern=LumenSpriteLibrary.Get("Decorations/Fern",()=>LumenArt.Fern(10));var bloom=LumenSpriteLibrary.Get("Decorations/Bloom",()=>LumenArt.Bloom(20));var glow=LumenSpriteLibrary.Get("Effects/Glow",()=>LumenArt.Glow());for(int i=0;i<CurrentMap.Width;i++){float x=i+.25f;bool floor=false;foreach(var r in CurrentMap.Floors)if(x>r.xMin&&x<r.xMax)floor=true;if(!floor)continue;var plant=SpriteObj("Cavern vegetation",i%4==0?bloom:fern,new Vector2(x,1.34f),2);plant.transform.localScale=Vector3.one*(.65f+.15f*Mathf.Sin(i*3.4f));swayingPlants.Add(plant.transform);}for(int i=0;i<Mathf.CeilToInt(CurrentMap.Width*1.3f);i++){Vector2 pos=new Vector2(i*.8f,1.2f+Mathf.Abs(Mathf.Sin(i*6.3f))*5);var mote=SpriteObj("Luminous spore",glow,pos,7);mote.transform.localScale=Vector3.one*.4f;motes.Add(mote.transform);moteOrigins.Add(pos);} checkpoint=SpriteObj("Checkpoint",LumenSpriteLibrary.Get("World/Checkpoint_Inactive",()=>LumenArt.Sign(false)),new Vector2(CurrentMap.Checkpoint,1.75f),6);
   Trigger(checkpoint.gameObject,new Vector2(.8f,1.4f),"Checkpoint");
   var exit=SpriteObj("Exit portal",LumenSpriteLibrary.Get("World/Portal",()=>LumenArt.Portal()),new Vector2(CurrentMap.Width-1.5f,2.5f),4);Trigger(exit.gameObject,new Vector2(1.2f,2.3f),"Exit"); AddPortalAura(exit.transform.position);
+  BuildStageBoss();
   hero=new GameObject("Player physics");
   hero.transform.SetParent(GroupFor("Player"),false);
   hero.transform.position=spawn;

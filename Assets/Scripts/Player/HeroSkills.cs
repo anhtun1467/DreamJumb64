@@ -2,7 +2,7 @@ using UnityEngine;
 public partial class LumenGame {
  int heroIndex; float skillCooldown,skillTime;bool shielded;int facing=1;bool skillPressed;
  HeroDefinition SelectedHero=>HeroCatalog.All[Mathf.Clamp(heroIndex,0,HeroCatalog.All.Length-1)];
- Sprite[] heroIdle=new Sprite[2],heroClimb=new Sprite[4];Sprite heroFall,heroSkill,heroHurt;
+ Sprite[] heroIdle=new Sprite[2],heroClimb=new Sprite[8];Sprite heroFall,heroSkill,heroHurt,heroLand,heroBrake;
  void LoadHeroSprites(){
   int character=heroIndex;
   for(int i=0;i<heroFrames.Length;i++)heroFrames[i]=LumenArt.PolishedHero(character,i,1);
@@ -12,6 +12,8 @@ public partial class LumenGame {
   heroFall=LumenArt.PolishedHero(character,0,3);
   heroSkill=LumenArt.PolishedHero(character,0,5);
   heroHurt=LumenArt.PolishedHero(character,0,6);
+  heroLand=LumenArt.PolishedHero(character,0,7);
+  heroBrake=LumenArt.PolishedHero(character,0,8);
  }
  void ResetSkill(){skillCooldown=skillTime=0;shielded=false;skillPressed=false;facing=1;}
  void TickSkill(float dt){skillCooldown=Mathf.Max(0,skillCooldown-dt);skillTime=Mathf.Max(0,skillTime-dt);if(skillTime<=0)shielded=false;if(inputX!=0)facing=inputX>0?1:-1;if(Input.GetKeyDown(KeyCode.E)||skillPressed){skillPressed=false;ActivateSkill();}}

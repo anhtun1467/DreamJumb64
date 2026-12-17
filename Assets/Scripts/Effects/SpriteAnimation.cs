@@ -1,45 +1,67 @@
 using UnityEngine;
-using System.Collections.Generic;
+
 public partial class LumenGame {
- float runCycle;
+ float runCycle, climbCycle, landingTime;
+ bool animatedGrounded;
  const float ArtworkFootY=-.53f;
+
  void ResetCharacterPose(){
-  runCycle=0;
+  runCycle=climbCycle=landingTime=0;
+  animatedGrounded=false;
   heroSR.transform.localPosition=new Vector3(0,-.06f,0);
   heroSR.transform.localRotation=Quaternion.identity;
   heroSR.transform.localScale=Vector3.one;
  }
+
+ void AnimateFrame(){
+  AnimateCharacterPose(Time.deltaTime);
+  foreach(var it in items)if(it.go.activeSelf){
+   it.go.transform.position=it.origin+Vector2.up*Mathf.Sin(clock*3+it.origin.x)*.075f;
+   it.sr.sprite=gems[(int)(clock*5)%2];
+  }
+  foreach(var e in enemies)if(e.body.gameObject.activeSelf)e.sr.sprite=slimes[(int)(clock*7)%2];
+ }
+
  void AnimateCharacterPose(float dt){
-  float velocity=body.linearVelocity.x;
-  float runWeight=Mathf.Clamp01(Mathf.Abs(velocity)/SelectedHero.Speed);
-  float impact=landingImpact;
+  Vector2 velocity=body.linearVelocity;
+  float speed=Mathf.Abs(velocity.x);
+  float pace=Mathf.Clamp01(speed/SelectedHero.Speed);
+  bool running=grounded&&speed>.35f;
+  bool braking=running&&speed>1.4f&&Mathf.Abs(inputX)>.1f&&velocity.x*inputX<0;
+  if(grounded&&!animatedGrounded&&landingImpact>.3f)landingTime=.13f;
+  animatedGrounded=grounded;
+  if(!grounded||onLadder)landingTime=0;
+  bool landing=landingTime>0;
+  landingTime=Mathf.Max(0,landingTime-dt);
+
+  if(running)runCycle=Mathf.Repeat(runCycle+dt*Mathf.Lerp(1.1f,2.25f,pace),1f);
+  else runCycle=0;
+  climbCycle=onLadder
+   ?Mathf.Repeat(climbCycle+dt*Mathf.Abs(climbInput)*1.5f,1f)
+   :0;
+
+  if(iframes>1.2f)heroSR.sprite=heroHurt;
+  else if(onLadder)heroSR.sprite=heroClimb[(int)(climbCycle*heroClimb.Length)];
+  else if(skillTime>0&&!shielded)heroSR.sprite=heroSkill;
+  else if(!grounded)heroSR.sprite=velocity.y>0?heroAir:heroFall;
+  else if(landing)heroSR.sprite=heroLand;
+  else if(braking)heroSR.sprite=heroBrake;
+  else if(running)heroSR.sprite=heroFrames[(int)(runCycle*heroFrames.Length)];
+  else heroSR.sprite=heroIdle[(int)(clock*1.8f)%heroIdle.Length];
+
+  float squash=grounded?landingImpact*.13f:0;
   landingImpact=Mathf.MoveTowards(landingImpact,0,dt*4.5f);
-  float squash=grounded?impact*.15f:0;
-  float stretch=grounded||onLadder?0:Mathf.Clamp01(Mathf.Abs(body.linearVelocity.y)/14f)*.08f;
-  float breath=grounded&&runWeight<.1f?Mathf.Sin(clock*3f)*.025f:0;
-  var scale=new Vector3(1+squash*.7f-stretch*.4f,1-squash+stretch+breath,1);
-  float tilt=onLadder?0:-Mathf.Clamp(velocity/SelectedHero.Speed,-1,1)*6f;
+  float stretch=grounded||onLadder?0:Mathf.Clamp01(Mathf.Abs(velocity.y)/14f)*.09f;
+  float breath=grounded&&!running?Mathf.Sin(clock*3f)*.022f:0;
+  Vector3 scale=new Vector3(1+squash*.7f-stretch*.4f,1-squash+stretch+breath,1);
+  float tilt=onLadder?0:braking?Mathf.Sign(velocity.x)*9f:-Mathf.Clamp(velocity.x/SelectedHero.Speed,-1,1)*7f;
   var visual=heroSR.transform;
   float blend=1-Mathf.Exp(-dt*20);
   visual.localScale=Vector3.Lerp(visual.localScale,scale,blend);
   visual.localRotation=Quaternion.Slerp(visual.localRotation,Quaternion.Euler(0,0,tilt),blend);
-  // Pin the visual boot line while scaling. Physics stays on the unanimated parent.
-  visual.localPosition=new Vector3(0,-.06f+ArtworkFootY*(1-visual.localScale.y),0);
-  runCycle=Mathf.Repeat(runCycle+dt*(4+9*runWeight),heroFrames.Length);
+  Vector3 foot=new Vector3(0,ArtworkFootY,0);
+  visual.localPosition=foot-visual.localRotation*Vector3.Scale(foot,visual.localScale)+Vector3.down*.06f;
+  heroSR.flipX=braking?velocity.x<0:facing<0;
+  heroSR.enabled=iframes==0||(int)(clock*14)%2==0;
  }
- void AnimateFrame(){
-  AnimateCharacterPose(Time.deltaTime);
-  if(iframes>1.2f)heroSR.sprite=heroHurt;
-  else if(onLadder)heroSR.sprite=heroClimb[climbInput==0?0:(int)(clock*10)%4];
-  else if(skillTime>0)heroSR.sprite=heroSkill;
-  else if(!grounded)heroSR.sprite=body.linearVelocity.y>.05f?heroAir:heroFall;
-  else if(Mathf.Abs(body.linearVelocity.x)>.35f)heroSR.sprite=heroFrames[(int)runCycle];
-  else heroSR.sprite=heroIdle[(int)(clock*2)%2];
-  heroSR.flipX=facing<0;heroSR.enabled=iframes==0||(int)(clock*14)%2==0;
-  foreach(var it in items)if(it.go.activeSelf){it.go.transform.position=it.origin+Vector2.up*Mathf.Sin(clock*3+it.origin.x)*.075f;it.sr.sprite=gems[(int)(clock*5)%2];}
-  foreach(var e in enemies)if(e.body.gameObject.activeSelf)e.sr.sprite=slimes[(int)(clock*7)%2];
-
 }
-}
-
-
